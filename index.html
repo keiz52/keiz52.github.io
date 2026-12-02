@@ -154,7 +154,16 @@
             linkWithCredential // <-- Важно: импортируем функцию
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-       // Вставьте сюда конфигурацию из консоли Firebase const firebaseConfig = { apiKey: "AIzaSyDX0WQey6rcCV9npyMvc6TUxUpZhsL8Wqk", authDomain: "auth-ecb80.firebaseapp.com", projectId: "auth-ecb80", storageBucket: "auth-ecb80.firebasestorage.app", messagingSenderId: "219230955934", appId: "1:219230955934:web:db7969f4474c0b4ac40e8f", measurementId: "G-MC7XB013PK" };
+        // Конфигурация Firebase
+        const firebaseConfig = {
+  apiKey: "AIzaSyDX0WQey6rcCV9npyMvc6TUxUpZhsL8Wqk",
+  authDomain: "auth-ecb80.firebaseapp.com",
+  projectId: "auth-ecb80",
+  storageBucket: "auth-ecb80.firebasestorage.app",
+  messagingSenderId: "219230955934",
+  appId: "1:219230955934:web:db7969f4474c0b4ac40e8f",
+  measurementId: "G-MC7XB013PK"
+};
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
