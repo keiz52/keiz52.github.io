@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Авторизация</title>
 
 <script>
@@ -16,7 +15,6 @@
 </script>
 
 <style>
-
 /* ==================== ЦВЕТОВАЯ ПАЛИТРА ==================== */
 
 :root {
@@ -51,13 +49,8 @@
 
 /* ==================== ОБЩИЕ НАСТРОЙКИ ==================== */
 
-* {
-    box-sizing: border-box;
-}
-
-[hidden] {
-    display: none !important;
-}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
     margin: 0;
@@ -69,18 +62,9 @@ body {
     transition: background .3s, color .3s;
 }
 
-button, input {
-    font: inherit;
-}
-
-button {
-    cursor: pointer;
-}
-
-button:disabled {
-    opacity: .5;
-    cursor: not-allowed;
-}
+button, input, textarea { font: inherit; }
+button { cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
 
 button:focus-visible {
     outline: 2px solid var(--accent);
@@ -110,14 +94,8 @@ header {
     transition: .2s;
 }
 
-.theme:hover {
-    background: var(--soft);
-}
-
-.theme svg {
-    width: 19px;
-    height: 19px;
-}
+.theme:hover { background: var(--soft); }
+.theme svg { width: 19px; height: 19px; }
 
 /* ==================== ОСНОВНОЙ КОНТЕЙНЕР ==================== */
 
@@ -144,16 +122,10 @@ header {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(
-        145deg,
-        #30266f,
-        #5143b5,
-        #282353
-    );
+    background: linear-gradient(145deg, #30266f, #5143b5, #282353);
 }
 
-.hero::before,
-.hero::after {
+.hero::before, .hero::after {
     content: "";
     position: absolute;
     border: 1px solid #ffffff25;
@@ -176,19 +148,13 @@ header {
     background: #ffffff08;
 }
 
-/* Иконка щита */
-
 .orb {
     width: 180px;
     height: 180px;
     display: grid;
     place-items: center;
     border: 1px solid #ffffff40;
-    background: linear-gradient(
-        145deg,
-        #ffffff25,
-        #ffffff08
-    );
+    background: linear-gradient(145deg, #ffffff25, #ffffff08);
     border-radius: 45px;
     box-shadow: 0 20px 60px #17113f66;
     animation: floating 5s ease-in-out infinite;
@@ -201,13 +167,8 @@ header {
 }
 
 @keyframes floating {
-    0%, 100% {
-        transform: translateY(0) rotate(-9deg);
-    }
-
-    50% {
-        transform: translateY(-12px) rotate(-9deg);
-    }
+    0%, 100% { transform: translateY(0) rotate(-9deg); }
+    50% { transform: translateY(-12px) rotate(-9deg); }
 }
 
 /* ==================== ПАНЕЛЬ АВТОРИЗАЦИИ ==================== */
@@ -220,20 +181,11 @@ header {
     justify-content: center;
 }
 
-.screen {
-    animation: appear .35s ease;
-}
+.screen { animation: appear .35s ease; }
 
 @keyframes appear {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 h2 {
@@ -278,9 +230,7 @@ h2 {
 
 /* ==================== ПОЛЯ ВВОДА ==================== */
 
-.field {
-    margin-bottom: 16px;
-}
+.field { margin-bottom: 16px; }
 
 .field label {
     display: block;
@@ -289,37 +239,38 @@ h2 {
     font-weight: 600;
 }
 
-.field input {
+.field input, .field textarea {
     width: 100%;
-    height: 48px;
     border: 1px solid var(--line);
     background: var(--field);
     color: var(--text);
     border-radius: 11px;
-    padding: 0 13px;
+    padding: 12px 13px;
     outline: none;
     transition: .2s;
 }
 
-.field input:focus {
+.field input { height: 48px; }
+
+.field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.field input:focus, .field textarea:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px #8b7bff20;
 }
 
-.field input::placeholder {
+.field input::placeholder, .field textarea::placeholder {
     color: var(--muted);
     opacity: .8;
 }
 
 /* ==================== ПАРОЛЬ ==================== */
 
-.password-wrap {
-    position: relative;
-}
-
-.password-wrap input {
-    padding-right: 80px;
-}
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 80px; }
 
 .toggle-pass {
     position: absolute;
@@ -332,9 +283,7 @@ h2 {
     font-size: 12px;
 }
 
-.toggle-pass:hover {
-    color: var(--text);
-}
+.toggle-pass:hover { color: var(--text); }
 
 /* ==================== КНОПКИ ==================== */
 
@@ -357,16 +306,10 @@ h2 {
     filter: brightness(1.08);
 }
 
-.btn:active:not(:disabled) {
-    transform: translateY(1px);
-}
+.btn:active:not(:disabled) { transform: translateY(1px); }
 
 .primary {
-    background: linear-gradient(
-        110deg,
-        #7460f4,
-        #5140d0
-    );
+    background: linear-gradient(110deg, #7460f4, #5140d0);
     color: white;
     box-shadow: 0 7px 22px #6552e82b;
 }
@@ -394,8 +337,7 @@ h2 {
     margin: 24px 0 16px;
 }
 
-.divider::before,
-.divider::after {
+.divider::before, .divider::after {
     content: "";
     height: 1px;
     background: var(--line);
@@ -408,10 +350,7 @@ h2 {
     gap: 10px;
 }
 
-.socials svg {
-    width: 21px;
-    height: 21px;
-}
+.socials svg { width: 21px; height: 21px; }
 
 /* ==================== СЛОЖНОСТЬ ПАРОЛЯ ==================== */
 
@@ -444,17 +383,9 @@ h2 {
     color: var(--muted);
 }
 
-.rules li::before {
-    content: "○ ";
-}
-
-.rules li.ok {
-    color: var(--green);
-}
-
-.rules li.ok::before {
-    content: "✓ ";
-}
+.rules li::before { content: "○ "; }
+.rules li.ok { color: var(--green); }
+.rules li.ok::before { content: "✓ "; }
 
 /* ==================== УВЕДОМЛЕНИЯ ==================== */
 
@@ -504,34 +435,20 @@ h2 {
 }
 
 @keyframes spin {
-    to {
-        transform: rotate(360deg);
-    }
+    to { transform: rotate(360deg); }
 }
 
 /* ==================== ЛИЧНЫЙ КАБИНЕТ ==================== */
 
-/* После входа скрываем фиолетовую панель */
-
 .layout.authorized {
-    max-width: 420px;
+    max-width: 440px;
     grid-template-columns: 1fr;
-    margin: 80px auto;
+    margin: 50px auto;
 }
 
-.layout.authorized .hero {
-    display: none;
-}
-
-.layout.authorized .content {
-    padding: 48px 35px;
-}
-
-#profileScreen {
-    text-align: center;
-}
-
-/* Фотография аккаунта */
+.layout.authorized .hero { display: none; }
+.layout.authorized .content { padding: 40px 35px; }
+#profileScreen { text-align: center; }
 
 .avatar {
     width: 130px;
@@ -540,11 +457,7 @@ h2 {
     border-radius: 50%;
     display: grid;
     place-items: center;
-    background: linear-gradient(
-        145deg,
-        #8c78ff,
-        #5142c5
-    );
+    background: linear-gradient(145deg, #8c78ff, #5142c5);
     color: white;
     font-size: 48px;
     font-weight: 800;
@@ -558,20 +471,24 @@ h2 {
     object-fit: cover;
 }
 
-/* Имя аккаунта */
-
 #userName {
     font-size: 26px;
     font-weight: 700;
-    margin: 0 0 30px;
+    margin: 0 0 25px;
     overflow-wrap: anywhere;
 }
 
-/* Кнопка выхода */
+/* ==================== РАБОТА С БАЗОЙ ДАННЫХ ==================== */
+
+.database-form { text-align: left; }
+
+.database-actions {
+    display: grid;
+    gap: 10px;
+}
 
 #logoutBtn {
-    max-width: 220px;
-    margin: 0 auto;
+    margin-top: 20px;
     border-radius: 12px;
 }
 
@@ -580,89 +497,62 @@ h2 {
     height: 18px;
 }
 
-#logoutBtn:hover {
-    background: #d9486210;
+#logoutBtn:hover { background: #d9486210; }
+
+#savedTime {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 12px;
+    text-align: center;
+}
+
+.counter {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: right;
+    margin-top: 4px;
 }
 
 /* ==================== МОБИЛЬНАЯ ВЕРСИЯ ==================== */
 
 @media (max-width: 800px) {
-
     .layout {
         max-width: 480px;
         grid-template-columns: 1fr;
         margin-top: 30px;
     }
-
-    .hero {
-        display: none;
-    }
-
-    .content {
-        padding: 32px;
-    }
-
-    header {
-        padding: 18px 24px;
-    }
-
-    .layout.authorized {
-        margin-top: 50px;
-    }
+    .hero { display: none; }
+    .content { padding: 32px; }
+    header { padding: 18px 24px; }
+    .layout.authorized { margin-top: 30px; }
 }
 
 @media (max-width: 400px) {
-
     .layout {
         width: calc(100% - 24px);
         border-radius: 20px;
     }
-
-    .content {
-        padding: 24px 18px;
-    }
-
-    .rules {
-        grid-template-columns: 1fr;
-    }
-
-    header {
-        padding: 14px;
-    }
-
-    .layout.authorized .content {
-        padding: 35px 20px;
-    }
-
-    .avatar {
-        width: 110px;
-        height: 110px;
-    }
-
-    .socials {
-        gap: 7px;
-    }
-
-    .socials .btn {
-        padding: 10px 6px;
-    }
+    .content { padding: 24px 18px; }
+    .rules { grid-template-columns: 1fr; }
+    header { padding: 14px; }
+    .layout.authorized .content { padding: 30px 20px; }
+    .avatar { width: 110px; height: 110px; }
+    .socials { gap: 7px; }
+    .socials .btn { padding: 10px 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
         animation-duration: .01ms !important;
         transition-duration: .01ms !important;
     }
-
     .orb {
         animation: none;
         transform: rotate(-9deg);
     }
 }
-
 </style>
 </head>
 
@@ -671,370 +561,206 @@ h2 {
 <!-- ==================== ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ==================== -->
 
 <header>
-
     <button class="theme" id="themeBtn" type="button">
-
-        <svg id="themeIcon"
-             viewBox="0 0 24 24"
-             fill="none"
-             stroke="currentColor"
-             stroke-width="1.7"
-             stroke-linecap="round">
-
+        <svg id="themeIcon" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="1.7" stroke-linecap="round">
             <circle cx="12" cy="12" r="4"/>
-
             <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
-
         </svg>
-
-        <span id="themeText">
-            Светлая тема
-        </span>
-
+        <span id="themeText">Светлая тема</span>
     </button>
-
 </header>
 
 <!-- ==================== ОСНОВНАЯ ЧАСТЬ ==================== -->
 
 <main class="layout" id="layout">
 
-    <!-- Фиолетовая панель -->
-
     <aside class="hero" aria-hidden="true">
-
         <div class="orb">
-
-            <svg viewBox="0 0 24 24"
-                 fill="none"
-                 stroke="white"
-                 stroke-width="1.5"
-                 stroke-linecap="round"
-                 stroke-linejoin="round">
-
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="white" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2 3.5 5.5V11c0 5.4 3.5 9.1 8.5 11 5-1.9 8.5-5.6 8.5-11V5.5L12 2Z"/>
-
                 <path d="m8 12 2.7 2.7L16 9"/>
-
             </svg>
-
         </div>
-
     </aside>
-
-    <!-- Правая панель -->
 
     <section class="content">
 
-        <!-- Первоначальная загрузка -->
-
         <div id="initial" class="loading">
-
             <span class="spinner"></span>
-
             Проверяем состояние входа…
-
         </div>
 
         <!-- ==================== ВХОД И РЕГИСТРАЦИЯ ==================== -->
 
         <div id="authScreen" class="screen" hidden>
-
-            <h2 id="authTitle">
-                С возвращением!
-            </h2>
-
+            <h2 id="authTitle">С возвращением!</h2>
             <p class="subtitle" id="authSubtitle">
                 Войдите в свой аккаунт.
             </p>
 
             <div class="tabs">
-
-                <button class="tab active"
-                        id="loginTab"
-                        type="button"
-                        aria-pressed="true">
-
+                <button class="tab active" id="loginTab"
+                        type="button" aria-pressed="true">
                     Вход
-
                 </button>
-
-                <button class="tab"
-                        id="registerTab"
-                        type="button"
-                        aria-pressed="false">
-
+                <button class="tab" id="registerTab"
+                        type="button" aria-pressed="false">
                     Регистрация
-
                 </button>
-
             </div>
 
             <form id="authForm">
-
-                <!-- Имя пользователя -->
-
                 <div class="field" id="nameField" hidden>
-
-                    <label for="nameInput">
-                        Имя
-                    </label>
-
+                    <label for="nameInput">Имя</label>
                     <input id="nameInput"
                            placeholder="Ваше имя"
                            autocomplete="name"
-                           maxlength="60"
-                           disabled>
-
+                           maxlength="60" disabled>
                 </div>
 
-                <!-- Электронная почта -->
-
                 <div class="field">
-
-                    <label for="emailInput">
-                        Электронная почта
-                    </label>
-
+                    <label for="emailInput">Электронная почта</label>
                     <input id="emailInput"
                            type="email"
                            placeholder="name@example.com"
-                           autocomplete="email"
-                           required>
-
+                           autocomplete="email" required>
                 </div>
 
-                <!-- Пароль -->
-
                 <div class="field">
-
-                    <label for="passwordInput">
-                        Пароль
-                    </label>
-
+                    <label for="passwordInput">Пароль</label>
                     <div class="password-wrap">
-
                         <input id="passwordInput"
                                type="password"
                                placeholder="Введите пароль"
                                autocomplete="current-password"
                                required>
-
-                        <button class="toggle-pass"
-                                type="button"
+                        <button class="toggle-pass" type="button"
                                 data-target="passwordInput"
                                 aria-pressed="false">
-
                             Показать
-
                         </button>
-
                     </div>
-
-                    <!-- Индикатор сложности пароля -->
 
                     <div id="strength" hidden>
-
                         <div class="meter">
-
                             <span></span>
                             <span></span>
                             <span></span>
                             <span></span>
-
                         </div>
-
-                        <small id="strengthLabel">
-                            Введите пароль
-                        </small>
-
+                        <small id="strengthLabel">Введите пароль</small>
                         <ul class="rules">
-
-                            <li id="ruleLength">
-                                От 8 символов
-                            </li>
-
-                            <li id="ruleUpper">
-                                Заглавная A–Z
-                            </li>
-
-                            <li id="ruleLower">
-                                Строчная a–z
-                            </li>
-
-                            <li id="ruleSpecial">
-                                Спецсимвол
-                            </li>
-
+                            <li id="ruleLength">От 8 символов</li>
+                            <li id="ruleUpper">Заглавная A–Z</li>
+                            <li id="ruleLower">Строчная a–z</li>
+                            <li id="ruleSpecial">Спецсимвол</li>
                         </ul>
-
                     </div>
-
                 </div>
 
-                <!-- Подтверждение пароля -->
-
                 <div class="field" id="confirmField" hidden>
-
-                    <label for="confirmInput">
-                        Повторите пароль
-                    </label>
-
+                    <label for="confirmInput">Повторите пароль</label>
                     <div class="password-wrap">
-
                         <input id="confirmInput"
                                type="password"
                                autocomplete="new-password"
                                placeholder="Повторите пароль"
                                disabled>
-
-                        <button class="toggle-pass"
-                                type="button"
+                        <button class="toggle-pass" type="button"
                                 data-target="confirmInput"
                                 aria-pressed="false">
-
                             Показать
-
                         </button>
-
                     </div>
-
                 </div>
 
-                <button class="btn primary"
-                        id="submitBtn"
-                        type="submit">
-
+                <button class="btn primary" id="submitBtn" type="submit">
                     Войти
-
                 </button>
-
             </form>
 
-            <div class="divider">
-                или продолжить через
-            </div>
-
-            <!-- Авторизация через Google и GitHub -->
+            <div class="divider">или продолжить через</div>
 
             <div class="socials">
-
-                <button class="btn secondary"
-                        id="googleBtn"
-                        type="button">
-
-                    <svg viewBox="0 0 48 48"
-                         aria-hidden="true">
-
-                        <path fill="#4285F4"
-                              d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.1v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/>
-
-                        <path fill="#34A853"
-                              d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5.1a12.3 12.3 0 0 1-18.3-6.7H5.8v5.3A20 20 0 0 0 24 44Z"/>
-
-                        <path fill="#FBBC05"
-                              d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/>
-
-                        <path fill="#EA4335"
-                              d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8A19.4 19.4 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.3A11.9 11.9 0 0 1 24 11.9Z"/>
-
+                <button class="btn secondary" id="googleBtn" type="button">
+                    <svg viewBox="0 0 48 48" aria-hidden="true">
+                        <path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.1v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/>
+                        <path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5.1a12.3 12.3 0 0 1-18.3-6.7H5.8v5.3A20 20 0 0 0 24 44Z"/>
+                        <path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/>
+                        <path fill="#EA4335" d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8A19.4 19.4 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.3A11.9 11.9 0 0 1 24 11.9Z"/>
                     </svg>
-
                     Google
-
                 </button>
 
-                <button class="btn secondary"
-                        id="githubBtn"
-                        type="button">
-
-                    <svg viewBox="0 0 24 24"
-                         fill="currentColor"
-                         aria-hidden="true">
-
+                <button class="btn secondary" id="githubBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                         <path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.08c-3.12.68-3.78-1.33-3.78-1.33-.51-1.3-1.24-1.64-1.24-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.24-5.11-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.61 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.3-2.63 5.25-5.13 5.52.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/>
-
                     </svg>
-
                     GitHub
-
                 </button>
-
             </div>
-
         </div>
 
         <!-- ==================== ЛИЧНЫЙ КАБИНЕТ ==================== -->
 
         <div id="profileScreen" class="screen" hidden>
-
-            <!-- Фотография аккаунта -->
-
             <div class="avatar">
-
-                <span id="avatarInitial">
-                    U
-                </span>
-
+                <span id="avatarInitial">U</span>
                 <img id="avatarImage"
                      alt="Фотография аккаунта"
-                     referrerpolicy="no-referrer"
-                     hidden>
-
+                     referrerpolicy="no-referrer" hidden>
             </div>
 
-            <!-- Название аккаунта -->
+            <h2 id="userName">Пользователь</h2>
 
-            <h2 id="userName">
-                Пользователь
-            </h2>
+            <!-- Форма для записи данных в Firebase -->
+            <form id="databaseForm" class="database-form">
+                <div class="field">
+                    <label for="aboutInput">О себе</label>
+                    <textarea id="aboutInput"
+                              maxlength="500"
+                              placeholder="Расскажите о себе..."></textarea>
+                    <span class="counter" id="charCounter">0 / 500</span>
+                </div>
 
-            <!-- Выход из аккаунта -->
+                <div class="database-actions">
+                    <button class="btn primary" id="saveBtn" type="submit">
+                        Сохранить данные
+                    </button>
+                    <button class="btn secondary" id="loadBtn" type="button">
+                        Загрузить данные
+                    </button>
+                </div>
 
-            <button class="btn danger"
-                    id="logoutBtn"
-                    type="button">
+                <span id="savedTime" hidden></span>
+            </form>
 
-                <svg viewBox="0 0 24 24"
-                     fill="none"
-                     stroke="currentColor"
-                     stroke-width="1.7"
-                     stroke-linecap="round"
-                     stroke-linejoin="round">
-
+            <button class="btn danger" id="logoutBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.7"
+                     stroke-linecap="round" stroke-linejoin="round">
                     <path d="M10 17l5-5-5-5"/>
-
                     <path d="M15 12H3"/>
-
                     <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
-
                 </svg>
-
                 Выйти из аккаунта
-
             </button>
-
         </div>
-
-        <!-- ==================== УВЕДОМЛЕНИЯ ==================== -->
 
         <div id="loading" class="loading" hidden>
-
             <span class="spinner"></span>
-
             Выполняется запрос…
-
         </div>
 
-        <div id="message"
-             class="message"
-             role="status"
-             aria-live="polite"
-             hidden>
+        <div id="message" class="message"
+             role="status" aria-live="polite" hidden>
         </div>
 
     </section>
-
 </main>
 
 <!-- ==================== JAVASCRIPT ==================== -->
@@ -1042,11 +768,11 @@ h2 {
 <script type="module">
 
 // Подключение Firebase
-
 import {
     initializeApp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 
+// Подключение системы авторизации
 import {
     getAuth,
     onAuthStateChanged,
@@ -1059,12 +785,20 @@ import {
     updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
+// Подключение базы данных
+import {
+    getDatabase,
+    ref,
+    set,
+    get,
+    serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
-// Конфигурация существующего проекта Firebase
-
+// Настройки проекта Firebase
 const firebaseConfig = {
     apiKey: "AIzaSyDX0WQey6rcCV9npyMvc6TUxUpZhsL8Wqk",
     authDomain: "auth-ecb80.firebaseapp.com",
+    databaseURL: "https://auth-ecb80-default-rtdb.firebaseio.com",
     projectId: "auth-ecb80",
     storageBucket: "auth-ecb80.firebasestorage.app",
     messagingSenderId: "219230955934",
@@ -1074,723 +808,608 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-
-
-// ==================== ПЕРЕМЕННЫЕ ====================
+const database = getDatabase(app);
 
 const $ = id => document.getElementById(id);
-
 let mode = "login";
 let busy = false;
-
+let registering = false;
+let profileVersion = 0;
 
 // ==================== СВЕТЛАЯ И ТЁМНАЯ ТЕМЫ ====================
 
 function renderTheme() {
-
-    const dark =
-        document.documentElement.dataset.theme === "dark";
+    const dark = document.documentElement.dataset.theme === "dark";
 
     $("themeText").textContent =
         dark ? "Светлая тема" : "Тёмная тема";
 
     $("themeIcon").innerHTML = dark
-
         ? `<circle cx="12" cy="12" r="4"/>
            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>`
-
         : `<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>`;
-
 }
 
 renderTheme();
 
 $("themeBtn").onclick = () => {
-
-    const theme =
-        document.documentElement.dataset.theme === "dark"
-        ? "light"
-        : "dark";
+    const theme = document.documentElement.dataset.theme === "dark"
+        ? "light" : "dark";
 
     document.documentElement.dataset.theme = theme;
-
-    // Сохраняем выбранную тему.
 
     try {
         localStorage.setItem("auth-theme", theme);
     } catch (_) {}
 
     renderTheme();
-
 };
-
 
 // ==================== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ====================
 
 function showScreen(id) {
-
-    const screens = [
-
-        "initial",
-        "authScreen",
-        "profileScreen"
-
-    ];
-
-    screens.forEach(screen => {
-
+    ["initial", "authScreen", "profileScreen"].forEach(screen => {
         $(screen).hidden = screen !== id;
-
     });
 
-    // После входа отображаем компактный личный кабинет.
-
     $("layout").classList.toggle(
-
-        "authorized",
-
-        id === "profileScreen"
-
+        "authorized", id === "profileScreen"
     );
-
 }
-
 
 // ==================== УВЕДОМЛЕНИЯ ====================
 
 function showMessage(text, type = "error") {
-
     $("message").textContent = text;
-
     $("message").className = "message " + type;
-
     $("message").hidden = false;
-
 }
 
 function clearMessage() {
-
     $("message").hidden = true;
-
     $("message").textContent = "";
-
 }
 
-
-// ==================== БЛОКИРОВКА ПРИ ЗАГРУЗКЕ ====================
+// ==================== СОСТОЯНИЕ ЗАГРУЗКИ ====================
 
 function setBusy(value) {
-
     busy = value;
-
     $("loading").hidden = !value;
 
     document.querySelectorAll(
-
-        ".content button, .content input"
-
+        ".content button, .content input, .content textarea"
     ).forEach(element => {
-
         element.disabled = value;
-
     });
 
-    if (!value) {
-        syncMode();
-    }
-
+    if (!value) syncMode();
 }
-
 
 // ==================== ОБРАБОТКА ОШИБОК ====================
 
 function friendlyError(error) {
-
     const errors = {
-
-        "auth/invalid-credential":
-            "Неверная почта или пароль.",
-
-        "auth/invalid-login-credentials":
-            "Неверная почта или пароль.",
-
-        "auth/wrong-password":
-            "Неверная почта или пароль.",
-
-        "auth/user-not-found":
-            "Неверная почта или пароль.",
-
-        "auth/email-already-in-use":
-            "Эта почта уже зарегистрирована.",
-
-        "auth/invalid-email":
-            "Некорректный адрес электронной почты.",
-
-        "auth/weak-password":
-            "Пароль недостаточно надёжный.",
-
-        "auth/password-does-not-meet-requirements":
-            "Пароль не соответствует требованиям Firebase.",
-
-        "auth/popup-closed-by-user":
-            "Вы закрыли окно авторизации.",
-
-        "auth/popup-blocked":
-            "Разрешите всплывающие окна в браузере.",
-
-        "auth/cancelled-popup-request":
-            "Запрос авторизации был отменён.",
-
-        "auth/account-exists-with-different-credential":
-            "Этот аккаунт уже зарегистрирован другим способом. Войдите первоначальным способом.",
-
-        "auth/network-request-failed":
-            "Проверьте подключение к интернету.",
-
-        "auth/too-many-requests":
-            "Слишком много попыток. Попробуйте позже.",
-
-        "auth/operation-not-allowed":
-            "Этот способ входа отключён в Firebase.",
-
-        "auth/unauthorized-domain":
-            "Домен не разрешён в настройках Firebase.",
-
-        "auth/user-disabled":
-            "Аккаунт отключён."
-
+        "auth/invalid-credential": "Неверная почта или пароль.",
+        "auth/invalid-login-credentials": "Неверная почта или пароль.",
+        "auth/wrong-password": "Неверная почта или пароль.",
+        "auth/user-not-found": "Неверная почта или пароль.",
+        "auth/email-already-in-use": "Эта почта уже зарегистрирована.",
+        "auth/invalid-email": "Некорректный адрес электронной почты.",
+        "auth/weak-password": "Пароль недостаточно надёжный.",
+        "auth/password-does-not-meet-requirements": "Пароль не соответствует требованиям Firebase.",
+        "auth/popup-closed-by-user": "Вы закрыли окно авторизации.",
+        "auth/popup-blocked": "Разрешите всплывающие окна.",
+        "auth/cancelled-popup-request": "Авторизация отменена.",
+        "auth/account-exists-with-different-credential": "Войдите первоначальным способом.",
+        "auth/network-request-failed": "Проверьте подключение к интернету.",
+        "auth/too-many-requests": "Слишком много попыток. Попробуйте позже.",
+        "auth/operation-not-allowed": "Способ входа отключён в Firebase.",
+        "auth/unauthorized-domain": "Домен не разрешён в Firebase.",
+        "auth/user-disabled": "Аккаунт отключён."
     };
 
+    if (/permission.denied/i.test(
+        String(error?.code) + " " + String(error?.message)
+    )) {
+        return "Нет доступа к базе данных. Проверьте правила Firebase.";
+    }
+
     return errors[error?.code] ||
-
         "Не удалось выполнить действие. Повторите попытку.";
-
 }
 
-
-// Универсальная функция выполнения запросов
-
 async function run(action) {
-
     if (busy) return;
 
     clearMessage();
-
     setBusy(true);
 
     try {
-
         await action();
-
     } catch (error) {
-
+        console.error(error);
         showMessage(friendlyError(error));
-
     } finally {
-
         setBusy(false);
-
     }
-
 }
-
 
 // ==================== ПРОВЕРКА ПАРОЛЯ ====================
 
 function passwordRules(password) {
-
     return [
-
         password.length >= 8,
-
         /[A-Z]/.test(password),
-
         /[a-z]/.test(password),
-
         /[!"#$%&'()*+,\-./:;<=>?@[\]\\^_`{|}~]/.test(password)
-
     ];
-
 }
 
-
-// Обновление индикатора сложности пароля
-
 function updateStrength() {
-
     const password = $("passwordInput").value;
-
     const checks = passwordRules(password);
-
     const score = checks.filter(Boolean).length;
 
     const labels = [
-
         "Очень слабый",
         "Слабый",
         "Средний",
         "Почти готов",
         "Все требования выполнены"
-
     ];
 
     const colors = [
-
-        "#ff5263",
-        "#ff5263",
-        "#e9a43c",
-        "#d4b13b",
-        "#32b98a"
-
+        "#ff5263", "#ff5263", "#e9a43c", "#d4b13b", "#32b98a"
     ];
 
-    $("strengthLabel").textContent = password
+    $("strengthLabel").textContent =
+        password ? labels[score] : "Введите пароль";
 
-        ? labels[score]
-
-        : "Введите пароль";
-
-    document.querySelectorAll(".meter span")
-
-        .forEach((element, index) => {
-
-            element.style.background =
-
-                index < score ? colors[score] : "";
-
-        });
-
-    const rules = [
-
-        "ruleLength",
-        "ruleUpper",
-        "ruleLower",
-        "ruleSpecial"
-
-    ];
-
-    rules.forEach((id, index) => {
-
-        $(id).classList.toggle("ok", checks[index]);
-
+    document.querySelectorAll(".meter span").forEach((el, index) => {
+        el.style.background = index < score ? colors[score] : "";
     });
 
+    ["ruleLength", "ruleUpper", "ruleLower", "ruleSpecial"]
+        .forEach((id, index) => {
+            $(id).classList.toggle("ok", checks[index]);
+        });
 }
 
 $("passwordInput").oninput = updateStrength;
 
+// ==================== ПОКАЗ ПАРОЛЯ ====================
 
-// ==================== ПОКАЗ И СКРЫТИЕ ПАРОЛЯ ====================
+document.querySelectorAll(".toggle-pass").forEach(button => {
+    button.onclick = () => {
+        const input = $(button.dataset.target);
+        const show = input.type === "password";
 
-document.querySelectorAll(".toggle-pass")
-
-    .forEach(button => {
-
-        button.onclick = () => {
-
-            const input = $(button.dataset.target);
-
-            const show = input.type === "password";
-
-            input.type = show ? "text" : "password";
-
-            button.textContent =
-
-                show ? "Скрыть" : "Показать";
-
-            button.setAttribute(
-
-                "aria-pressed",
-
-                String(show)
-
-            );
-
-        };
-
-    });
-
+        input.type = show ? "text" : "password";
+        button.textContent = show ? "Скрыть" : "Показать";
+        button.setAttribute("aria-pressed", String(show));
+    };
+});
 
 function hidePasswords() {
-
-    document.querySelectorAll(".toggle-pass")
-
-        .forEach(button => {
-
-            $(button.dataset.target).type = "password";
-
-            button.textContent = "Показать";
-
-            button.setAttribute("aria-pressed", "false");
-
-        });
-
+    document.querySelectorAll(".toggle-pass").forEach(button => {
+        $(button.dataset.target).type = "password";
+        button.textContent = "Показать";
+        button.setAttribute("aria-pressed", "false");
+    });
 }
-
 
 // ==================== ВХОД И РЕГИСТРАЦИЯ ====================
 
 function syncMode() {
-
     const register = mode === "register";
 
     $("nameField").hidden = !register;
-
     $("nameInput").disabled = busy || !register;
-
     $("nameInput").required = register;
 
     $("confirmField").hidden = !register;
-
     $("confirmInput").disabled = busy || !register;
-
     $("confirmInput").required = register;
-
     $("strength").hidden = !register;
 
     $("passwordInput").autocomplete =
-
         register ? "new-password" : "current-password";
 
     $("authTitle").textContent =
-
         register ? "Создайте аккаунт" : "С возвращением!";
 
-    $("authSubtitle").textContent = register
-
-        ? "Заполните данные для регистрации."
-
-        : "Войдите в свой аккаунт.";
+    $("authSubtitle").textContent =
+        register ? "Заполните данные для регистрации."
+                 : "Войдите в свой аккаунт.";
 
     $("submitBtn").textContent =
-
         register ? "Зарегистрироваться" : "Войти";
 
     $("loginTab").classList.toggle("active", !register);
-
     $("registerTab").classList.toggle("active", register);
 
-    $("loginTab").setAttribute(
-
-        "aria-pressed",
-
-        String(!register)
-
-    );
-
-    $("registerTab").setAttribute(
-
-        "aria-pressed",
-
-        String(register)
-
-    );
+    $("loginTab").setAttribute("aria-pressed", String(!register));
+    $("registerTab").setAttribute("aria-pressed", String(register));
 
     updateStrength();
-
 }
 
-
 function setMode(next) {
-
     if (busy) return;
 
     mode = next;
-
     $("passwordInput").value = "";
-
     $("confirmInput").value = "";
 
     hidePasswords();
-
     clearMessage();
-
     syncMode();
-
     showScreen("authScreen");
-
 }
 
 $("loginTab").onclick = () => setMode("login");
-
 $("registerTab").onclick = () => setMode("register");
 
 syncMode();
 
-
 // ==================== ОБРАБОТКА ФОРМЫ ====================
 
 $("authForm").onsubmit = event => {
-
     event.preventDefault();
-
     if (busy) return;
 
     const email = $("emailInput").value.trim();
-
     const password = $("passwordInput").value;
-
     const name = $("nameInput").value.trim();
 
-
-    // Регистрация нового аккаунта
-
+    // Регистрация нового пользователя
     if (mode === "register") {
-
-        if (!name) {
-
-            return showMessage("Введите имя.");
-
-        }
+        if (!name) return showMessage("Введите имя.");
 
         if (!passwordRules(password).every(Boolean)) {
-
-            return showMessage(
-
-                "Пароль должен соответствовать всем требованиям."
-
-            );
-
+            return showMessage("Пароль должен соответствовать требованиям.");
         }
 
         if (password !== $("confirmInput").value) {
-
             return showMessage("Пароли не совпадают.");
-
         }
 
         run(async () => {
-
-            const { user } =
-
-                await createUserWithEmailAndPassword(
-
-                    auth,
-
-                    email,
-
-                    password
-
-                );
+            registering = true;
+            let user;
+            let profileError = false;
 
             try {
-
-                await updateProfile(user, {
-
-                    displayName: name
-
-                });
-
-            } catch (_) {
-
-                renderProfile(user);
-
-                return showMessage(
-
-                    "Аккаунт создан, но сохранить имя не удалось.",
-
-                    "info"
-
+                const result = await createUserWithEmailAndPassword(
+                    auth, email, password
                 );
 
+                user = result.user;
+
+                try {
+                    await updateProfile(user, { displayName: name });
+                } catch (error) {
+                    console.error(error);
+                    profileError = true;
+                }
+            } finally {
+                registering = false;
             }
 
-            renderProfile(user);
+            if (user) {
+                await openProfile(user);
 
-            clearMessage();
-
+                if (profileError) {
+                    showMessage(
+                        "Аккаунт создан, но имя сохранить не удалось.",
+                        "info"
+                    );
+                }
+            }
         });
 
     } else {
-
         // Вход в существующий аккаунт
-
         run(async () => {
-
-            await signInWithEmailAndPassword(
-
-                auth,
-
-                email,
-
-                password
-
-            );
-
-            clearMessage();
-
+            await signInWithEmailAndPassword(auth, email, password);
         });
-
     }
-
 };
-
 
 // ==================== GOOGLE И GITHUB ====================
 
 function getProvider(id) {
-
     if (id === "google") {
-
         const provider = new GoogleAuthProvider();
-
-        provider.setCustomParameters({
-
-            prompt: "select_account"
-
-        });
-
+        provider.setCustomParameters({ prompt: "select_account" });
         return provider;
-
     }
 
     return new GithubAuthProvider();
-
 }
 
-
 function socialLogin(id) {
-
     run(async () => {
-
-        await signInWithPopup(
-
-            auth,
-
-            getProvider(id)
-
-        );
-
-        clearMessage();
-
+        await signInWithPopup(auth, getProvider(id));
     });
-
 }
 
 $("googleBtn").onclick = () => socialLogin("google");
-
 $("githubBtn").onclick = () => socialLogin("github");
 
+// ==================== ДАННЫЕ АККАУНТА ====================
 
-// ==================== ЛИЧНЫЙ КАБИНЕТ ====================
-
-function renderProfile(user) {
-
-    if (!user || auth.currentUser?.uid !== user.uid) {
-
-        return;
-
-    }
-
-    // Получаем имя из основного профиля или провайдера.
-
+function getUserName(user) {
     const providerName = user.providerData
-
         .find(provider => provider.displayName)?.displayName;
 
-    const name =
+    return user.displayName ||
+           providerName ||
+           user.email?.split("@")[0] ||
+           "Пользователь";
+}
 
-        user.displayName ||
+function getUserPhoto(user) {
+    const providerPhoto = user.providerData
+        .find(provider => provider.photoURL)?.photoURL;
 
-        providerName ||
+    return user.photoURL || providerPhoto || "";
+}
 
-        user.email?.split("@")[0] ||
+function renderProfile(user) {
+    if (!user || auth.currentUser?.uid !== user.uid) return;
 
-        "Пользователь";
-
+    const name = getUserName(user);
     $("userName").textContent = name;
-
-
-    // Если фотографии нет, показываем первую букву имени.
-
     $("avatarInitial").textContent =
-
         Array.from(name)[0].toUpperCase();
 
     $("avatarImage").hidden = true;
-
     $("avatarInitial").hidden = false;
-
     $("avatarImage").removeAttribute("src");
 
-
-    // Получаем фотографию Google или GitHub.
-
-    const providerPhoto = user.providerData
-
-        .find(provider => provider.photoURL)?.photoURL;
-
-    const photo = user.photoURL || providerPhoto;
+    const photo = getUserPhoto(user);
 
     if (photo) {
-
         try {
-
             const url = new URL(photo);
 
             if (url.protocol === "https:") {
-
                 $("avatarImage").src = url.href;
-
             }
-
         } catch (_) {}
-
     }
 
     showScreen("profileScreen");
-
 }
 
-
-// Отображение успешно загруженной фотографии
-
 $("avatarImage").onload = () => {
-
     if (!auth.currentUser) return;
+
     $("avatarImage").hidden = false;
     $("avatarInitial").hidden = true;
 };
-// Если фотографию загрузить не удалось
+
 $("avatarImage").onerror = () => {
     $("avatarImage").hidden = true;
     $("avatarInitial").hidden = false;
 };
+
+// ==================== СЧЁТЧИК СИМВОЛОВ ====================
+
+function updateCounter() {
+    $("charCounter").textContent =
+        $("aboutInput").value.length + " / 500";
+}
+
+$("aboutInput").oninput = updateCounter;
+
+// ==================== ВРЕМЯ СОХРАНЕНИЯ ====================
+
+function showSavedTime(timestamp) {
+    if (typeof timestamp !== "number" || !Number.isFinite(timestamp)) {
+        $("savedTime").hidden = true;
+        return;
+    }
+
+    const date = new Date(timestamp);
+
+    $("savedTime").textContent =
+        "Последнее сохранение: " + date.toLocaleString("ru-RU");
+
+    $("savedTime").hidden = false;
+}
+
+// ==================== ЗАПИСЬ ДАННЫХ В БД ====================
+
+async function saveData() {
+    const user = auth.currentUser;
+
+    if (!user) {
+        showMessage("Необходимо войти в аккаунт.");
+        return;
+    }
+
+    const about = $("aboutInput").value.trim();
+
+    if (about.length > 500) {
+        showMessage("Максимум 500 символов.");
+        return;
+    }
+
+    // Путь к данным конкретного пользователя
+    const userRef = ref(database, "users/" + user.uid);
+
+    // Формируем объект для сохранения
+    const userData = {
+        name: getUserName(user),
+        email: user.email || "",
+        photoURL: getUserPhoto(user),
+        about: about,
+        updatedAt: serverTimestamp()
+    };
+
+    // Записываем данные в Firebase Realtime Database
+    await set(userRef, userData);
+
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    $("aboutInput").value = about;
+    updateCounter();
+
+    showMessage("Данные успешно сохранены в БД.", "success");
+
+    // Получаем серверное время сохранения
+    try {
+        const snapshot = await get(userRef);
+
+        if (auth.currentUser?.uid === user.uid && snapshot.exists()) {
+            showSavedTime(snapshot.val().updatedAt);
+        }
+    } catch (error) {
+        console.error(error);
+        $("savedTime").hidden = true;
+    }
+}
+
+// ==================== ЧТЕНИЕ ДАННЫХ ИЗ БД ====================
+
+async function loadData(notify = true) {
+    const user = auth.currentUser;
+
+    if (!user) {
+        if (notify) showMessage("Необходимо войти в аккаунт.");
+        return;
+    }
+
+    const version = profileVersion;
+
+    // Получаем ссылку на запись пользователя
+    const userRef = ref(database, "users/" + user.uid);
+
+    // Читаем данные из Firebase
+    const snapshot = await get(userRef);
+
+    if (auth.currentUser?.uid !== user.uid ||
+        version !== profileVersion) return;
+
+    // Проверяем наличие записи
+    if (snapshot.exists()) {
+        const data = snapshot.val();
+
+        $("aboutInput").value =
+            typeof data.about === "string" ? data.about : "";
+
+        updateCounter();
+        showSavedTime(data.updatedAt);
+
+        if (notify) {
+            showMessage("Данные успешно загружены из БД.", "success");
+        }
+    } else {
+        $("aboutInput").value = "";
+        $("savedTime").hidden = true;
+        updateCounter();
+
+        if (notify) {
+            showMessage("Сохранённых данных пока нет.", "info");
+        }
+    }
+}
+
+// Обработка кнопки сохранения
+$("databaseForm").onsubmit = event => {
+    event.preventDefault();
+    run(saveData);
+};
+
+// Обработка кнопки загрузки
+$("loadBtn").onclick = () => {
+    run(() => loadData(true));
+};
+
+// ==================== ОТКРЫТИЕ ЛИЧНОГО КАБИНЕТА ====================
+
+async function openProfile(user) {
+    if (auth.currentUser?.uid !== user.uid) return;
+
+    profileVersion++;
+
+    $("authForm").reset();
+    $("aboutInput").value = "";
+    $("savedTime").hidden = true;
+
+    hidePasswords();
+    updateStrength();
+    updateCounter();
+    renderProfile(user);
+
+    // Блокируем редактирование на время чтения данных
+    $("aboutInput").disabled = true;
+    $("saveBtn").disabled = true;
+    $("loadBtn").disabled = true;
+
+    const version = profileVersion;
+
+    try {
+        await loadData(false);
+    } catch (error) {
+        console.error(error);
+
+        if (auth.currentUser?.uid === user.uid &&
+            version === profileVersion) {
+            showMessage(friendlyError(error));
+        }
+    } finally {
+        if (auth.currentUser?.uid === user.uid &&
+            version === profileVersion) {
+            $("aboutInput").disabled = busy;
+            $("saveBtn").disabled = busy;
+            $("loadBtn").disabled = busy;
+        }
+    }
+}
+
 // ==================== ВЫХОД ИЗ АККАУНТА ====================
+
 $("logoutBtn").onclick = () => {
     run(async () => {
         await signOut(auth);
-        clearMessage();
     });
 };
+
 // ==================== СОСТОЯНИЕ АВТОРИЗАЦИИ ====================
-onAuthStateChanged(auth, user => {
+
+onAuthStateChanged(auth, async user => {
     clearMessage();
+
     if (user) {
-        $("authForm").reset();
-        hidePasswords();
-        updateStrength();
-        renderProfile(user);
+        if (registering) return;
+        await openProfile(user);
     } else {
+        profileVersion++;
+
         $("avatarImage").removeAttribute("src");
         $("avatarImage").hidden = true;
         $("avatarInitial").hidden = false;
         $("userName").textContent = "";
+
         $("authForm").reset();
+        $("databaseForm").reset();
+        $("savedTime").hidden = true;
+
         mode = "login";
+
         hidePasswords();
+        updateCounter();
         syncMode();
         showScreen("authScreen");
     }
 }, error => {
-
     showScreen("authScreen");
-
     showMessage(friendlyError(error));
-
 });
 
 </script>
-
 </body>
 </html>
