@@ -3,9 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Auth — Личный кабинет</title>
+
+<title>Авторизация</title>
+
+<script>
+    try {
+        document.documentElement.dataset.theme =
+            localStorage.getItem("auth-theme") ||
+            (matchMedia("(prefers-color-scheme: light)").matches
+                ? "light" : "dark");
+    } catch (_) {}
+</script>
 
 <style>
+
+/* ==================== ЦВЕТОВАЯ ПАЛИТРА ==================== */
+
 :root {
     color-scheme: dark;
     --bg: #10111b;
@@ -18,6 +31,7 @@
     --accent: #8b7bff;
     --green: #57d6a0;
     --red: #ff929d;
+    --shadow: 0 25px 80px #0004;
 }
 
 :root[data-theme="light"] {
@@ -32,147 +46,209 @@
     --accent: #6552e8;
     --green: #087c51;
     --red: #b62640;
+    --shadow: 0 25px 80px #30376d15;
 }
 
-* { box-sizing: border-box; }
-[hidden] { display: none !important; }
+/* ==================== ОБЩИЕ НАСТРОЙКИ ==================== */
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
 
 body {
     margin: 0;
     min-height: 100vh;
-    font: 15px/1.5 system-ui, sans-serif;
+    min-height: 100dvh;
+    font: 15px/1.5 system-ui, -apple-system, sans-serif;
     color: var(--text);
     background: var(--bg);
     transition: background .3s, color .3s;
 }
 
-button, input { font: inherit; }
-button { cursor: pointer; }
-button:disabled { opacity: .5; cursor: not-allowed; }
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+/* ==================== ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ==================== */
 
 header {
     max-width: 1180px;
     margin: auto;
     padding: 24px 32px;
     display: flex;
+    justify-content: flex-end;
     align-items: center;
-    justify-content: space-between;
 }
-
-.brand {
-    font-size: 26px;
-    font-weight: 800;
-}
-
-.brand span { color: var(--accent); }
 
 .theme {
+    display: flex;
+    align-items: center;
+    gap: 9px;
     border: 1px solid var(--line);
     background: var(--panel);
     color: var(--text);
     border-radius: 12px;
-    padding: 10px 16px;
+    padding: 11px 16px;
+    transition: .2s;
 }
 
+.theme:hover {
+    background: var(--soft);
+}
+
+.theme svg {
+    width: 19px;
+    height: 19px;
+}
+
+/* ==================== ОСНОВНОЙ КОНТЕЙНЕР ==================== */
+
 .layout {
-    max-width: 1080px;
+    max-width: 1000px;
     width: calc(100% - 48px);
-    margin: 35px auto;
+    margin: 40px auto;
     display: grid;
     grid-template-columns: 1fr 1.05fr;
     border: 1px solid var(--line);
     border-radius: 26px;
     overflow: hidden;
     background: var(--panel);
-    box-shadow: 0 25px 80px #0003;
+    box-shadow: var(--shadow);
 }
+
+/* ==================== ФИОЛЕТОВАЯ ПАНЕЛЬ ==================== */
 
 .hero {
     position: relative;
     overflow: hidden;
-    padding: 45px 40px;
-    min-height: 640px;
+    isolation: isolate;
+    min-height: 570px;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    color: white;
-    background: linear-gradient(145deg,#30266f,#5143b5,#282353);
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(
+        145deg,
+        #30266f,
+        #5143b5,
+        #282353
+    );
+}
+
+.hero::before,
+.hero::after {
+    content: "";
+    position: absolute;
+    border: 1px solid #ffffff25;
+    border-radius: 50%;
+    z-index: -1;
 }
 
 .hero::before {
-    content: "";
-    position: absolute;
-    width: 420px;
-    height: 420px;
-    border-radius: 50%;
-    border: 1px solid #ffffff30;
-    right: -200px;
-    top: -150px;
+    width: 450px;
+    height: 450px;
+    right: -230px;
+    top: -180px;
 }
 
-.hero h1 {
-    font-size: 46px;
-    line-height: 1.1;
-    letter-spacing: -1.5px;
+.hero::after {
+    width: 400px;
+    height: 400px;
+    left: -220px;
+    bottom: -180px;
+    background: #ffffff08;
 }
 
-.hero p { color: #ded9ff; }
-
-.eyebrow {
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    font-size: 12px;
-    font-weight: 700;
-}
+/* Иконка щита */
 
 .orb {
-    width: 140px;
-    height: 140px;
+    width: 180px;
+    height: 180px;
     display: grid;
     place-items: center;
-    margin: 25px auto;
     border: 1px solid #ffffff40;
-    background: #ffffff18;
-    border-radius: 35px;
-    transform: rotate(-9deg);
-    box-shadow: 0 20px 50px #17113f66;
+    background: linear-gradient(
+        145deg,
+        #ffffff25,
+        #ffffff08
+    );
+    border-radius: 45px;
+    box-shadow: 0 20px 60px #17113f66;
+    animation: floating 5s ease-in-out infinite;
 }
 
 .orb svg {
-    width: 75px;
-    height: 75px;
+    width: 95px;
+    height: 95px;
     transform: rotate(9deg);
 }
 
-.features {
-    display: grid;
-    gap: 14px;
-    color: #eeeaff;
+@keyframes floating {
+    0%, 100% {
+        transform: translateY(0) rotate(-9deg);
+    }
+
+    50% {
+        transform: translateY(-12px) rotate(-9deg);
+    }
 }
 
+/* ==================== ПАНЕЛЬ АВТОРИЗАЦИИ ==================== */
+
 .content {
-    padding: 40px;
+    padding: 42px;
     min-width: 0;
     display: flex;
     flex-direction: column;
     justify-content: center;
 }
 
-.screen { animation: appear .35s ease; }
+.screen {
+    animation: appear .35s ease;
+}
 
 @keyframes appear {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 h2 {
     margin: 0 0 8px;
     font-size: 30px;
     line-height: 1.2;
+    letter-spacing: -.8px;
 }
 
-h3 { margin: 0 0 12px; font-size: 16px; }
-.subtitle { color: var(--muted); margin: 0 0 24px; }
+.subtitle {
+    color: var(--muted);
+    margin: 0 0 24px;
+}
+
+/* ==================== ВКЛАДКИ ==================== */
 
 .tabs {
     display: grid;
@@ -192,6 +268,7 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     padding: 12px;
     border-radius: 9px;
     font-weight: 600;
+    transition: .2s;
 }
 
 .tab.active {
@@ -199,7 +276,11 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     background: var(--soft);
 }
 
-.field { margin-bottom: 16px; }
+/* ==================== ПОЛЯ ВВОДА ==================== */
+
+.field {
+    margin-bottom: 16px;
+}
 
 .field label {
     display: block;
@@ -217,6 +298,7 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     border-radius: 11px;
     padding: 0 13px;
     outline: none;
+    transition: .2s;
 }
 
 .field input:focus {
@@ -224,8 +306,20 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     box-shadow: 0 0 0 3px #8b7bff20;
 }
 
-.password-wrap { position: relative; }
-.password-wrap input { padding-right: 80px; }
+.field input::placeholder {
+    color: var(--muted);
+    opacity: .8;
+}
+
+/* ==================== ПАРОЛЬ ==================== */
+
+.password-wrap {
+    position: relative;
+}
+
+.password-wrap input {
+    padding-right: 80px;
+}
 
 .toggle-pass {
     position: absolute;
@@ -237,6 +331,30 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     border: none;
     font-size: 12px;
 }
+
+.toggle-pass:hover {
+    color: var(--text);
+}
+
+.forgot {
+    text-align: right;
+    margin-bottom: 18px;
+}
+
+.link {
+    background: none;
+    color: var(--accent);
+    border: none;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+/* ==================== КНОПКИ ==================== */
 
 .btn {
     width: 100%;
@@ -257,9 +375,18 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     filter: brightness(1.08);
 }
 
+.btn:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
 .primary {
-    background: linear-gradient(110deg,#7460f4,#5140d0);
+    background: linear-gradient(
+        110deg,
+        #7460f4,
+        #5140d0
+    );
     color: white;
+    box-shadow: 0 7px 22px #6552e82b;
 }
 
 .secondary {
@@ -274,18 +401,7 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     border: 1px solid var(--line);
 }
 
-.link {
-    background: none;
-    color: var(--accent);
-    border: none;
-    padding: 0;
-    font-size: 13px;
-}
-
-.forgot {
-    text-align: right;
-    margin-bottom: 18px;
-}
+/* ==================== GOOGLE И GITHUB ==================== */
 
 .divider {
     display: flex;
@@ -296,7 +412,8 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     margin: 24px 0 16px;
 }
 
-.divider::before, .divider::after {
+.divider::before,
+.divider::after {
     content: "";
     height: 1px;
     background: var(--line);
@@ -314,9 +431,11 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     height: 21px;
 }
 
+/* ==================== СЛОЖНОСТЬ ПАРОЛЯ ==================== */
+
 .meter {
     display: grid;
-    grid-template-columns: repeat(4,1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 5px;
     margin: 12px 0 6px;
 }
@@ -326,6 +445,11 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     border-radius: 5px;
     background: var(--line);
     transition: background .2s;
+}
+
+#strengthLabel {
+    color: var(--muted);
+    font-size: 12px;
 }
 
 .rules {
@@ -338,16 +462,19 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     color: var(--muted);
 }
 
-.rules li::before { content: "○ "; }
-.rules li.ok { color: var(--green); }
-.rules li.ok::before { content: "✓ "; }
-
-.note {
-    color: var(--muted);
-    font-size: 12px;
-    text-align: center;
-    margin-top: 20px;
+.rules li::before {
+    content: "○ ";
 }
+
+.rules li.ok {
+    color: var(--green);
+}
+
+.rules li.ok::before {
+    content: "✓ ";
+}
+
+/* ==================== УВЕДОМЛЕНИЯ ==================== */
 
 .message {
     margin-top: 16px;
@@ -358,8 +485,22 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     overflow-wrap: anywhere;
 }
 
-.message.error { color: var(--red); }
-.message.success { color: var(--green); }
+.message.error {
+    color: var(--red);
+    background: #d9486210;
+}
+
+.message.success {
+    color: var(--green);
+    background: #29a87510;
+}
+
+.message.info {
+    color: var(--muted);
+    background: var(--soft);
+}
+
+/* ==================== ЗАГРУЗКА ==================== */
 
 .loading {
     display: flex;
@@ -368,6 +509,7 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     gap: 10px;
     color: var(--muted);
     padding: 18px;
+    font-size: 13px;
 }
 
 .spinner {
@@ -380,40 +522,52 @@ h3 { margin: 0 0 12px; font-size: 16px; }
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
-.profile-top {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    margin-bottom: 24px;
+/* ==================== ЛИЧНЫЙ КАБИНЕТ ==================== */
+
+/* После входа скрываем фиолетовую панель */
+
+.layout.authorized {
+    max-width: 420px;
+    grid-template-columns: 1fr;
+    margin: 80px auto;
 }
 
-.profile-top > div:last-child { min-width: 0; }
-
-.profile-top h2 {
-    font-size: 23px;
-    overflow-wrap: anywhere;
+.layout.authorized .hero {
+    display: none;
 }
 
-.profile-top p {
-    margin: 0;
-    color: var(--muted);
-    overflow-wrap: anywhere;
+.layout.authorized .content {
+    padding: 48px 35px;
 }
+
+#profileScreen {
+    text-align: center;
+}
+
+/* Фотография аккаунта */
 
 .avatar {
-    flex: 0 0 70px;
-    height: 70px;
-    border-radius: 20px;
+    width: 130px;
+    height: 130px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
     display: grid;
     place-items: center;
-    background: linear-gradient(145deg,#8c78ff,#5142c5);
+    background: linear-gradient(
+        145deg,
+        #8c78ff,
+        #5142c5
+    );
     color: white;
-    font-size: 28px;
+    font-size: 48px;
     font-weight: 800;
     overflow: hidden;
+    box-shadow: 0 8px 30px #6552e830;
 }
 
 .avatar img {
@@ -422,187 +576,240 @@ h3 { margin: 0 0 12px; font-size: 16px; }
     object-fit: cover;
 }
 
-.status {
-    color: var(--green);
-    font-size: 12px;
-    font-weight: 600;
-}
+/* Имя аккаунта */
 
-.profile-card {
-    background: var(--field);
-    border: 1px solid var(--line);
-    padding: 16px;
-    border-radius: 14px;
-    margin-bottom: 14px;
-}
-
-.detail {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 0;
-    font-size: 13px;
-    border-bottom: 1px solid var(--line);
-}
-
-.detail:last-child { border-bottom: none; }
-.detail span:first-child { color: var(--muted); }
-.detail span:last-child {
-    text-align: right;
+#userName {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 30px;
     overflow-wrap: anywhere;
 }
 
-.mini {
-    border: 1px solid var(--line);
-    background: var(--soft);
-    color: var(--text);
-    padding: 6px 10px;
-    border-radius: 8px;
-    font-size: 12px;
+/* Кнопка выхода */
+
+#logoutBtn {
+    max-width: 220px;
+    margin: 0 auto;
+    border-radius: 12px;
 }
 
-.actions { display: grid; gap: 10px; }
-
-footer {
-    color: var(--muted);
-    text-align: center;
-    font-size: 12px;
-    padding: 0 20px 24px;
+#logoutBtn svg {
+    width: 18px;
+    height: 18px;
 }
 
-@media(max-width: 800px) {
+#logoutBtn:hover {
+    background: #d9486210;
+}
+
+/* ==================== МОБИЛЬНАЯ ВЕРСИЯ ==================== */
+
+@media (max-width: 800px) {
+
     .layout {
-        max-width: 540px;
+        max-width: 480px;
         grid-template-columns: 1fr;
-        margin-top: 10px;
+        margin-top: 30px;
     }
 
     .hero {
-        min-height: 0;
-        padding: 25px;
+        display: none;
     }
 
-    .hero h1 {
-        font-size: 30px;
-        margin: 10px 0;
+    .content {
+        padding: 32px;
     }
 
-    .orb, .features { display: none; }
-    .content { padding: 28px; }
-    header { padding: 18px 24px; }
+    header {
+        padding: 18px 24px;
+    }
+
+    .layout.authorized {
+        margin-top: 50px;
+    }
 }
 
-@media(max-width: 400px) {
-    .layout { width: calc(100% - 24px); }
-    .content { padding: 22px 18px; }
-    .hero { padding: 20px; }
-    .rules { grid-template-columns: 1fr; }
-    header { padding: 14px; }
+@media (max-width: 400px) {
+
+    .layout {
+        width: calc(100% - 24px);
+        border-radius: 20px;
+    }
+
+    .content {
+        padding: 24px 18px;
+    }
+
+    .rules {
+        grid-template-columns: 1fr;
+    }
+
+    header {
+        padding: 14px;
+    }
+
+    .layout.authorized .content {
+        padding: 35px 20px;
+    }
+
+    .avatar {
+        width: 110px;
+        height: 110px;
+    }
+
+    .socials {
+        gap: 7px;
+    }
+
+    .socials .btn {
+        padding: 10px 6px;
+    }
 }
 
-@media(prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
         animation-duration: .01ms !important;
         transition-duration: .01ms !important;
     }
+
+    .orb {
+        animation: none;
+        transform: rotate(-9deg);
+    }
 }
+
 </style>
 </head>
 
 <body>
 
-<!-- Шапка сайта -->
+<!-- ==================== ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ==================== -->
 
 <header>
-    <div class="brand">Auth<span>.</span></div>
-    <button class="theme" id="themeBtn">
-        ☀ Светлая тема
+
+    <button class="theme" id="themeBtn" type="button">
+
+        <svg id="themeIcon"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+             stroke-linecap="round">
+
+            <circle cx="12" cy="12" r="4"/>
+
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+
+        </svg>
+
+        <span id="themeText">
+            Светлая тема
+        </span>
+
     </button>
+
 </header>
 
-<main class="layout">
+<!-- ==================== ОСНОВНАЯ ЧАСТЬ ==================== -->
 
-    <!-- Левая информационная панель -->
+<main class="layout" id="layout">
 
-    <aside class="hero">
-        <div>
-            <div class="eyebrow">● Единый аккаунт</div>
+    <!-- Фиолетовая панель без текста -->
 
-            <h1>
-                Твой аккаунт.<br>
-                Твои возможности.
-            </h1>
-
-            <p>
-                Входи удобным способом и управляй
-                своим профилем в одном месте.
-            </p>
-        </div>
+    <aside class="hero" aria-hidden="true">
 
         <div class="orb">
+
             <svg viewBox="0 0 24 24"
                  fill="none"
                  stroke="white"
-                 stroke-width="1.5">
+                 stroke-width="1.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
                 <path d="M12 2 3.5 5.5V11c0 5.4 3.5 9.1 8.5 11 5-1.9 8.5-5.6 8.5-11V5.5L12 2Z"/>
+
                 <path d="m8 12 2.7 2.7L16 9"/>
+
             </svg>
+
         </div>
 
-        <div class="features">
-            <div>✓ Авторизация через Firebase</div>
-            <div>✓ Персональный личный кабинет</div>
-            <div>✓ Google, GitHub и электронная почта</div>
-        </div>
     </aside>
 
     <!-- Правая панель -->
 
     <section class="content">
 
+        <!-- Первоначальная загрузка -->
+
         <div id="initial" class="loading">
+
             <span class="spinner"></span>
+
             Проверяем состояние входа…
+
         </div>
 
-        <!-- Вход и регистрация -->
+        <!-- ==================== ВХОД И РЕГИСТРАЦИЯ ==================== -->
 
         <div id="authScreen" class="screen" hidden>
 
-            <h2 id="authTitle">С возвращением!</h2>
+            <h2 id="authTitle">
+                С возвращением!
+            </h2>
 
             <p class="subtitle" id="authSubtitle">
                 Войдите в свой аккаунт.
             </p>
 
             <div class="tabs">
+
                 <button class="tab active"
                         id="loginTab"
-                        type="button">
+                        type="button"
+                        aria-pressed="true">
+
                     Вход
+
                 </button>
 
                 <button class="tab"
                         id="registerTab"
-                        type="button">
+                        type="button"
+                        aria-pressed="false">
+
                     Регистрация
+
                 </button>
+
             </div>
 
             <form id="authForm">
 
+                <!-- Имя пользователя -->
+
                 <div class="field" id="nameField" hidden>
-                    <label for="nameInput">Имя</label>
+
+                    <label for="nameInput">
+                        Имя
+                    </label>
 
                     <input id="nameInput"
                            placeholder="Ваше имя"
                            autocomplete="name"
                            maxlength="60"
                            disabled>
+
                 </div>
 
+                <!-- Электронная почта -->
+
                 <div class="field">
+
                     <label for="emailInput">
                         Электронная почта
                     </label>
@@ -612,12 +819,19 @@ footer {
                            placeholder="name@example.com"
                            autocomplete="email"
                            required>
+
                 </div>
 
+                <!-- Пароль -->
+
                 <div class="field">
-                    <label for="passwordInput">Пароль</label>
+
+                    <label for="passwordInput">
+                        Пароль
+                    </label>
 
                     <div class="password-wrap">
+
                         <input id="passwordInput"
                                type="password"
                                placeholder="Введите пароль"
@@ -626,17 +840,26 @@ footer {
 
                         <button class="toggle-pass"
                                 type="button"
-                                data-target="passwordInput">
+                                data-target="passwordInput"
+                                aria-pressed="false">
+
                             Показать
+
                         </button>
+
                     </div>
 
+                    <!-- Индикатор сложности пароля -->
+
                     <div id="strength" hidden>
+
                         <div class="meter">
+
                             <span></span>
                             <span></span>
                             <span></span>
                             <span></span>
+
                         </div>
 
                         <small id="strengthLabel">
@@ -644,20 +867,39 @@ footer {
                         </small>
 
                         <ul class="rules">
-                            <li id="ruleLength">От 8 символов</li>
-                            <li id="ruleUpper">Заглавная A–Z</li>
-                            <li id="ruleLower">Строчная a–z</li>
-                            <li id="ruleSpecial">Спецсимвол</li>
+
+                            <li id="ruleLength">
+                                От 8 символов
+                            </li>
+
+                            <li id="ruleUpper">
+                                Заглавная A–Z
+                            </li>
+
+                            <li id="ruleLower">
+                                Строчная a–z
+                            </li>
+
+                            <li id="ruleSpecial">
+                                Спецсимвол
+                            </li>
+
                         </ul>
+
                     </div>
+
                 </div>
 
+                <!-- Подтверждение пароля -->
+
                 <div class="field" id="confirmField" hidden>
+
                     <label for="confirmInput">
                         Повторите пароль
                     </label>
 
                     <div class="password-wrap">
+
                         <input id="confirmInput"
                                type="password"
                                autocomplete="new-password"
@@ -666,24 +908,37 @@ footer {
 
                         <button class="toggle-pass"
                                 type="button"
-                                data-target="confirmInput">
+                                data-target="confirmInput"
+                                aria-pressed="false">
+
                             Показать
+
                         </button>
+
                     </div>
+
                 </div>
 
+                <!-- Восстановление пароля -->
+
                 <div class="forgot" id="forgotRow">
+
                     <button class="link"
                             id="forgotBtn"
                             type="button">
+
                         Забыли пароль?
+
                     </button>
+
                 </div>
 
                 <button class="btn primary"
                         id="submitBtn"
                         type="submit">
+
                     Войти
+
                 </button>
 
             </form>
@@ -692,42 +947,62 @@ footer {
                 или продолжить через
             </div>
 
+            <!-- Авторизация через Google и GitHub -->
+
             <div class="socials">
 
-                <button class="btn secondary" id="googleBtn">
-                    <svg viewBox="0 0 48 48">
+                <button class="btn secondary"
+                        id="googleBtn"
+                        type="button">
+
+                    <svg viewBox="0 0 48 48"
+                         aria-hidden="true">
+
                         <path fill="#4285F4"
                               d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.1v5.1h6.6c3.9-3.6 6.1-8.8 6.1-14.9Z"/>
+
                         <path fill="#34A853"
                               d="M24 44c5.5 0 10.1-1.8 13.5-4.6l-6.6-5.1a12.3 12.3 0 0 1-18.3-6.7H5.8v5.3A20 20 0 0 0 24 44Z"/>
+
                         <path fill="#FBBC05"
                               d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8l6.8-5.3Z"/>
+
                         <path fill="#EA4335"
                               d="M24 11.9c3 0 5.7 1 7.8 3.1l5.8-5.8A19.4 19.4 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.3A11.9 11.9 0 0 1 24 11.9Z"/>
+
                     </svg>
+
                     Google
+
                 </button>
 
-                <button class="btn secondary" id="githubBtn">
-                    <svg viewBox="0 0 24 24" fill="currentColor">
+                <button class="btn secondary"
+                        id="githubBtn"
+                        type="button">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="currentColor"
+                         aria-hidden="true">
+
                         <path d="M12 .8a11.2 11.2 0 0 0-3.54 21.83c.56.1.76-.24.76-.54v-2.08c-3.12.68-3.78-1.33-3.78-1.33-.51-1.3-1.24-1.64-1.24-1.64-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.72 2.63 1.22 3.27.93.1-.73.39-1.22.71-1.5-2.49-.28-5.11-1.24-5.11-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.08 1.15a10.7 10.7 0 0 1 5.61 0c2.14-1.45 3.08-1.15 3.08-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.3-2.63 5.25-5.13 5.52.4.35.76 1.03.76 2.08v3.08c0 .3.2.65.77.54A11.2 11.2 0 0 0 12 .8Z"/>
+
                     </svg>
+
                     GitHub
+
                 </button>
 
             </div>
 
-            <p class="note">
-                Авторизация через Firebase Authentication
-            </p>
-
         </div>
 
-        <!-- Восстановление пароля -->
+        <!-- ==================== ВОССТАНОВЛЕНИЕ ПАРОЛЯ ==================== -->
 
         <div id="resetScreen" class="screen" hidden>
 
-            <h2>Восстановление пароля</h2>
+            <h2>
+                Восстановление пароля
+            </h2>
 
             <p class="subtitle">
                 Укажите почту, которую использовали
@@ -735,159 +1010,101 @@ footer {
             </p>
 
             <form id="resetForm">
+
                 <div class="field">
-                    <label for="resetEmail">Электронная почта</label>
+
+                    <label for="resetEmail">
+                        Электронная почта
+                    </label>
 
                     <input id="resetEmail"
                            type="email"
+                           placeholder="name@example.com"
                            autocomplete="email"
                            required>
+
                 </div>
 
-                <button class="btn primary" type="submit">
+                <button class="btn primary"
+                        type="submit">
+
                     Отправить ссылку
+
                 </button>
+
             </form>
 
             <button class="btn secondary"
                     id="backBtn"
+                    type="button"
                     style="margin-top:12px">
+
                 Вернуться ко входу
+
             </button>
 
         </div>
 
-        <!-- Личный кабинет -->
+        <!-- ==================== ЛИЧНЫЙ КАБИНЕТ ==================== -->
 
         <div id="profileScreen" class="screen" hidden>
 
-            <div class="profile-top">
-                <div class="avatar">
-                    <span id="avatarInitial">U</span>
+            <!-- Фотография аккаунта -->
 
-                    <img id="avatarImage"
-                         alt="Аватар пользователя"
-                         referrerpolicy="no-referrer"
-                         hidden>
-                </div>
+            <div class="avatar">
 
-                <div>
-                    <span class="status">
-                        ● Вы вошли в аккаунт
-                    </span>
+                <span id="avatarInitial">
+                    U
+                </span>
 
-                    <h2 id="userName">Пользователь</h2>
-
-                    <p id="userEmail"></p>
-                </div>
-            </div>
-
-            <div class="profile-card">
-
-                <h3>Информация об аккаунте</h3>
-
-                <div class="detail">
-                    <span>Подтверждение почты</span>
-                    <span id="emailStatus">—</span>
-                </div>
-
-                <div class="detail">
-                    <span>Дата регистрации</span>
-                    <span id="createdAt">—</span>
-                </div>
-
-                <div class="detail">
-                    <span>Последний вход</span>
-                    <span id="lastLogin">—</span>
-                </div>
+                <img id="avatarImage"
+                     alt="Фотография аккаунта"
+                     referrerpolicy="no-referrer"
+                     hidden>
 
             </div>
 
-            <div class="profile-card">
+            <!-- Название аккаунта -->
 
-                <h3>Редактирование профиля</h3>
+            <h2 id="userName">
+                Пользователь
+            </h2>
 
-                <form id="profileForm">
+            <!-- Выход из аккаунта -->
 
-                    <div class="field">
-                        <label for="profileName">Ваше имя</label>
+            <button class="btn danger"
+                    id="logoutBtn"
+                    type="button">
 
-                        <input id="profileName"
-                               maxlength="60"
-                               autocomplete="name"
-                               required>
-                    </div>
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
 
-                    <button class="btn secondary" type="submit">
-                        Сохранить имя
-                    </button>
+                    <path d="M10 17l5-5-5-5"/>
 
-                </form>
+                    <path d="M15 12H3"/>
 
-            </div>
+                    <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
 
-            <div class="profile-card">
+                </svg>
 
-                <h3>Способы входа</h3>
+                Выйти из аккаунта
 
-                <div class="detail">
-                    <span>Email и пароль</span>
-                    <span id="passwordStatus">—</span>
-                </div>
-
-                <div class="detail">
-                    <span>Google</span>
-
-                    <span id="googleStatus"
-                          class="status"
-                          hidden>
-                        Подключён
-                    </span>
-
-                    <button class="mini" id="linkGoogle">
-                        Подключить
-                    </button>
-                </div>
-
-                <div class="detail">
-                    <span>GitHub</span>
-
-                    <span id="githubStatus"
-                          class="status"
-                          hidden>
-                        Подключён
-                    </span>
-
-                    <button class="mini" id="linkGithub">
-                        Подключить
-                    </button>
-                </div>
-
-            </div>
-
-            <div class="actions">
-
-                <button class="btn secondary"
-                        id="verifyBtn"
-                        hidden>
-                    Подтвердить почту
-                </button>
-
-                <button class="btn secondary" id="refreshBtn">
-                    Обновить данные аккаунта
-                </button>
-
-                <button class="btn danger" id="logoutBtn">
-                    Выйти из аккаунта
-                </button>
-
-            </div>
+            </button>
 
         </div>
 
+        <!-- ==================== УВЕДОМЛЕНИЯ ==================== -->
+
         <div id="loading" class="loading" hidden>
+
             <span class="spinner"></span>
+
             Выполняется запрос…
+
         </div>
 
         <div id="message"
@@ -898,11 +1115,10 @@ footer {
         </div>
 
     </section>
+
 </main>
 
-<footer>
-    Auth · GitHub Pages & Firebase Authentication
-</footer>
+<!-- ==================== JAVASCRIPT ==================== -->
 
 <script type="module">
 
@@ -922,11 +1138,9 @@ import {
     GithubAuthProvider,
     signOut,
     updateProfile,
-    sendPasswordResetEmail,
-    sendEmailVerification,
-    reload,
-    linkWithPopup
+    sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
 
 // Конфигурация существующего проекта Firebase
 
@@ -943,90 +1157,144 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 
+
+// ==================== ПЕРЕМЕННЫЕ ====================
+
 const $ = id => document.getElementById(id);
 
 let mode = "login";
 let busy = false;
 
-// Переключение светлой и тёмной темы
 
-try {
-    document.documentElement.dataset.theme =
-        localStorage.getItem("auth-theme") ||
-        (matchMedia("(prefers-color-scheme: light)").matches
-            ? "light" : "dark");
-} catch (_) {}
+// ==================== СВЕТЛАЯ И ТЁМНАЯ ТЕМЫ ====================
 
 function renderTheme() {
+
     const dark =
         document.documentElement.dataset.theme === "dark";
 
-    $("themeBtn").textContent =
-        dark ? "☀ Светлая тема" : "☾ Тёмная тема";
+    $("themeText").textContent =
+        dark ? "Светлая тема" : "Тёмная тема";
+
+    $("themeIcon").innerHTML = dark
+
+        ? `<circle cx="12" cy="12" r="4"/>
+           <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>`
+
+        : `<path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/>`;
+
 }
 
 renderTheme();
 
 $("themeBtn").onclick = () => {
+
     const theme =
         document.documentElement.dataset.theme === "dark"
-        ? "light" : "dark";
+        ? "light"
+        : "dark";
 
     document.documentElement.dataset.theme = theme;
+
+    // Сохраняем выбранную тему.
 
     try {
         localStorage.setItem("auth-theme", theme);
     } catch (_) {}
 
     renderTheme();
+
 };
 
-// Переключение экранов
+
+// ==================== ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ ====================
 
 function showScreen(id) {
-    [
+
+    const screens = [
+
         "initial",
         "authScreen",
         "resetScreen",
         "profileScreen"
-    ].forEach(screen => {
+
+    ];
+
+    screens.forEach(screen => {
+
         $(screen).hidden = screen !== id;
+
     });
+
+    // После входа отображаем компактный личный кабинет.
+
+    $("layout").classList.toggle(
+
+        "authorized",
+
+        id === "profileScreen"
+
+    );
+
 }
 
-// Уведомления
+
+// ==================== УВЕДОМЛЕНИЯ ====================
 
 function showMessage(text, type = "error") {
+
     $("message").textContent = text;
+
     $("message").className = "message " + type;
+
     $("message").hidden = false;
+
 }
 
 function clearMessage() {
+
     $("message").hidden = true;
+
     $("message").textContent = "";
+
 }
 
-// Блокировка интерфейса при загрузке
+
+// ==================== БЛОКИРОВКА ПРИ ЗАГРУЗКЕ ====================
 
 function setBusy(value) {
+
     busy = value;
+
     $("loading").hidden = !value;
 
     document.querySelectorAll(
+
         ".content button, .content input"
+
     ).forEach(element => {
+
         element.disabled = value;
+
     });
 
-    if (!value) syncMode();
+    if (!value) {
+        syncMode();
+    }
+
 }
 
-// Обработка ошибок Firebase
+
+// ==================== ОБРАБОТКА ОШИБОК ====================
 
 function friendlyError(error) {
+
     const errors = {
+
         "auth/invalid-credential":
+            "Неверная почта или пароль.",
+
+        "auth/invalid-login-credentials":
             "Неверная почта или пароль.",
 
         "auth/wrong-password":
@@ -1053,14 +1321,11 @@ function friendlyError(error) {
         "auth/popup-blocked":
             "Разрешите всплывающие окна в браузере.",
 
+        "auth/cancelled-popup-request":
+            "Запрос авторизации был отменён.",
+
         "auth/account-exists-with-different-credential":
-            "Войдите прежним способом, затем подключите новый способ входа в профиле.",
-
-        "auth/credential-already-in-use":
-            "Этот способ входа связан с другим аккаунтом.",
-
-        "auth/provider-already-linked":
-            "Этот способ входа уже подключён.",
+            "Этот аккаунт уже зарегистрирован другим способом. Войдите первоначальным способом.",
 
         "auth/network-request-failed":
             "Проверьте подключение к интернету.",
@@ -1075,513 +1340,636 @@ function friendlyError(error) {
             "Домен не разрешён в настройках Firebase.",
 
         "auth/user-disabled":
-            "Аккаунт отключён.",
+            "Аккаунт отключён."
 
-        "auth/requires-recent-login":
-            "Необходимо повторно войти в аккаунт."
     };
 
-    return errors[error.code] ||
+    return errors[error?.code] ||
+
         "Не удалось выполнить действие. Повторите попытку.";
+
 }
 
+
+// Универсальная функция выполнения запросов
+
 async function run(action) {
+
     if (busy) return;
 
     clearMessage();
+
     setBusy(true);
 
     try {
+
         await action();
+
     } catch (error) {
+
         showMessage(friendlyError(error));
+
     } finally {
+
         setBusy(false);
+
     }
+
 }
 
-// Проверка сложности пароля
+
+// ==================== ПРОВЕРКА ПАРОЛЯ ====================
 
 function passwordRules(password) {
+
     return [
+
         password.length >= 8,
+
         /[A-Z]/.test(password),
+
         /[a-z]/.test(password),
+
         /[!"#$%&'()*+,\-./:;<=>?@[\]\\^_`{|}~]/.test(password)
+
     ];
+
 }
 
+
+// Обновление индикатора сложности пароля
+
 function updateStrength() {
+
     const password = $("passwordInput").value;
+
     const checks = passwordRules(password);
+
     const score = checks.filter(Boolean).length;
 
     const labels = [
+
         "Очень слабый",
         "Слабый",
         "Средний",
         "Почти готов",
         "Все требования выполнены"
+
     ];
 
     const colors = [
+
         "#ff5263",
         "#ff5263",
         "#e9a43c",
         "#d4b13b",
         "#32b98a"
+
     ];
 
-    $("strengthLabel").textContent =
-        password ? labels[score] : "Введите пароль";
+    $("strengthLabel").textContent = password
+
+        ? labels[score]
+
+        : "Введите пароль";
 
     document.querySelectorAll(".meter span")
+
         .forEach((element, index) => {
+
             element.style.background =
+
                 index < score ? colors[score] : "";
+
         });
 
-    [
+    const rules = [
+
         "ruleLength",
         "ruleUpper",
         "ruleLower",
         "ruleSpecial"
-    ].forEach((id, index) => {
+
+    ];
+
+    rules.forEach((id, index) => {
+
         $(id).classList.toggle("ok", checks[index]);
+
     });
+
 }
 
 $("passwordInput").oninput = updateStrength;
 
-// Показ и скрытие пароля
+
+// ==================== ПОКАЗ И СКРЫТИЕ ПАРОЛЯ ====================
 
 document.querySelectorAll(".toggle-pass")
+
     .forEach(button => {
+
         button.onclick = () => {
+
             const input = $(button.dataset.target);
+
             const show = input.type === "password";
 
             input.type = show ? "text" : "password";
 
             button.textContent =
+
                 show ? "Скрыть" : "Показать";
+
+            button.setAttribute(
+
+                "aria-pressed",
+
+                String(show)
+
+            );
+
         };
+
     });
 
+
 function hidePasswords() {
+
     document.querySelectorAll(".toggle-pass")
+
         .forEach(button => {
+
             $(button.dataset.target).type = "password";
+
             button.textContent = "Показать";
+
+            button.setAttribute("aria-pressed", "false");
+
         });
+
 }
 
-// Переключение входа и регистрации
+
+// ==================== ВХОД И РЕГИСТРАЦИЯ ====================
 
 function syncMode() {
+
     const register = mode === "register";
 
     $("nameField").hidden = !register;
+
     $("nameInput").disabled = busy || !register;
+
     $("nameInput").required = register;
 
     $("confirmField").hidden = !register;
+
     $("confirmInput").disabled = busy || !register;
+
     $("confirmInput").required = register;
 
     $("strength").hidden = !register;
+
     $("forgotRow").hidden = register;
 
     $("passwordInput").autocomplete =
+
         register ? "new-password" : "current-password";
 
     $("authTitle").textContent =
+
         register ? "Создайте аккаунт" : "С возвращением!";
 
-    $("authSubtitle").textContent =
-        register
+    $("authSubtitle").textContent = register
+
         ? "Заполните данные для регистрации."
+
         : "Войдите в свой аккаунт.";
 
     $("submitBtn").textContent =
+
         register ? "Зарегистрироваться" : "Войти";
 
     $("loginTab").classList.toggle("active", !register);
+
     $("registerTab").classList.toggle("active", register);
 
+    $("loginTab").setAttribute(
+
+        "aria-pressed",
+
+        String(!register)
+
+    );
+
+    $("registerTab").setAttribute(
+
+        "aria-pressed",
+
+        String(register)
+
+    );
+
     updateStrength();
+
 }
 
+
 function setMode(next) {
+
     if (busy) return;
 
     mode = next;
 
     $("passwordInput").value = "";
+
     $("confirmInput").value = "";
 
     hidePasswords();
+
     clearMessage();
+
     syncMode();
+
     showScreen("authScreen");
+
 }
 
 $("loginTab").onclick = () => setMode("login");
+
 $("registerTab").onclick = () => setMode("register");
 
 syncMode();
 
-// Вход и регистрация через электронную почту
+
+// ==================== ОБРАБОТКА ФОРМЫ ====================
 
 $("authForm").onsubmit = event => {
+
     event.preventDefault();
 
     if (busy) return;
 
     const email = $("emailInput").value.trim();
+
     const password = $("passwordInput").value;
+
     const name = $("nameInput").value.trim();
+
+
+    // Регистрация нового аккаунта
 
     if (mode === "register") {
 
         if (!name) {
+
             return showMessage("Введите имя.");
+
         }
 
         if (!passwordRules(password).every(Boolean)) {
+
             return showMessage(
+
                 "Пароль должен соответствовать всем требованиям."
+
             );
+
         }
 
         if (password !== $("confirmInput").value) {
+
             return showMessage("Пароли не совпадают.");
+
         }
 
         run(async () => {
+
             const { user } =
+
                 await createUserWithEmailAndPassword(
-                    auth, email, password
+
+                    auth,
+
+                    email,
+
+                    password
+
                 );
 
             try {
+
                 await updateProfile(user, {
+
                     displayName: name
+
                 });
+
             } catch (_) {
+
                 renderProfile(user);
 
                 return showMessage(
-                    "Аккаунт создан. Имя можно изменить в профиле."
+
+                    "Аккаунт создан, но сохранить имя не удалось.",
+
+                    "info"
+
                 );
+
             }
 
             renderProfile(user);
 
-            showMessage(
-                "Аккаунт успешно создан! Подтвердите почту.",
-                "success"
-            );
+            clearMessage();
+
         });
 
     } else {
 
+        // Вход в существующий аккаунт
+
         run(async () => {
+
             await signInWithEmailAndPassword(
-                auth, email, password
+
+                auth,
+
+                email,
+
+                password
+
             );
 
-            showMessage(
-                "Вы успешно вошли!",
-                "success"
-            );
+            clearMessage();
+
         });
 
     }
+
 };
 
-// Авторизация через Google и GitHub
+
+// ==================== GOOGLE И GITHUB ====================
 
 function getProvider(id) {
-    return id === "google"
-        ? new GoogleAuthProvider()
-        : new GithubAuthProvider();
+
+    if (id === "google") {
+
+        const provider = new GoogleAuthProvider();
+
+        provider.setCustomParameters({
+
+            prompt: "select_account"
+
+        });
+
+        return provider;
+
+    }
+
+    return new GithubAuthProvider();
+
 }
 
-function socialLogin(id) {
-    run(async () => {
-        await signInWithPopup(auth, getProvider(id));
 
-        showMessage(
-            "Вы успешно вошли!",
-            "success"
+function socialLogin(id) {
+
+    run(async () => {
+
+        await signInWithPopup(
+
+            auth,
+
+            getProvider(id)
+
         );
+
+        clearMessage();
+
     });
+
 }
 
 $("googleBtn").onclick = () => socialLogin("google");
+
 $("githubBtn").onclick = () => socialLogin("github");
 
-// Восстановление пароля
+
+// ==================== ВОССТАНОВЛЕНИЕ ПАРОЛЯ ====================
 
 $("forgotBtn").onclick = () => {
+
     $("resetEmail").value = $("emailInput").value;
 
     clearMessage();
+
     showScreen("resetScreen");
+
 };
+
 
 $("backBtn").onclick = () => {
+
     $("emailInput").value = $("resetEmail").value;
+
     setMode("login");
+
 };
 
+
 $("resetForm").onsubmit = event => {
+
     event.preventDefault();
 
     const email = $("resetEmail").value.trim();
 
     run(async () => {
+
         try {
+
             await sendPasswordResetEmail(auth, email);
+
         } catch (error) {
+
             if (error.code !== "auth/user-not-found") {
+
                 throw error;
+
             }
+
         }
 
         showMessage(
+
             "Если аккаунт существует, ссылка для восстановления будет отправлена на почту.",
+
             "success"
+
         );
+
     });
+
 };
 
-// Форматирование даты
 
-function formatDate(value) {
-    if (!value) return "—";
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) return "—";
-
-    return date.toLocaleString("ru-RU");
-}
-
-// Отображение личного кабинета
+// ==================== ЛИЧНЫЙ КАБИНЕТ ====================
 
 function renderProfile(user) {
 
     if (!user || auth.currentUser?.uid !== user.uid) {
+
         return;
+
     }
 
-    const name = user.displayName || "Пользователь";
+    // Получаем имя из основного профиля или провайдера.
+
+    const providerName = user.providerData
+
+        .find(provider => provider.displayName)?.displayName;
+
+    const name =
+
+        user.displayName ||
+
+        providerName ||
+
+        user.email?.split("@")[0] ||
+
+        "Пользователь";
 
     $("userName").textContent = name;
 
-    $("userEmail").textContent =
-        user.email || "Почта не указана";
 
-    $("profileName").value = user.displayName || "";
+    // Если фотографии нет, показываем первую букву имени.
 
     $("avatarInitial").textContent =
+
         Array.from(name)[0].toUpperCase();
 
     $("avatarImage").hidden = true;
+
     $("avatarInitial").hidden = false;
+
     $("avatarImage").removeAttribute("src");
 
-    if (user.photoURL) {
+
+    // Получаем фотографию Google или GitHub.
+
+    const providerPhoto = user.providerData
+
+        .find(provider => provider.photoURL)?.photoURL;
+
+    const photo = user.photoURL || providerPhoto;
+
+    if (photo) {
+
         try {
-            const url = new URL(user.photoURL);
+
+            const url = new URL(photo);
 
             if (url.protocol === "https:") {
+
                 $("avatarImage").src = url.href;
+
             }
+
         } catch (_) {}
+
     }
-
-    $("emailStatus").textContent =
-        !user.email ? "Не указана" :
-        user.emailVerified
-        ? "Подтверждена"
-        : "Не подтверждена";
-
-    $("createdAt").textContent =
-        formatDate(user.metadata.creationTime);
-
-    $("lastLogin").textContent =
-        formatDate(user.metadata.lastSignInTime);
-
-    const providers = new Set(
-        user.providerData.map(provider => provider.providerId)
-    );
-
-    $("passwordStatus").textContent =
-        providers.has("password")
-        ? "Подключён" : "Не подключён";
-
-    $("googleStatus").hidden =
-        !providers.has("google.com");
-
-    $("linkGoogle").hidden =
-        providers.has("google.com");
-
-    $("githubStatus").hidden =
-        !providers.has("github.com");
-
-    $("linkGithub").hidden =
-        providers.has("github.com");
-
-    $("verifyBtn").hidden =
-        !user.email || user.emailVerified;
 
     showScreen("profileScreen");
+
 }
 
-// Загрузка аватара
+
+// Отображение успешно загруженной фотографии
 
 $("avatarImage").onload = () => {
+
+    if (!auth.currentUser) return;
+
     $("avatarImage").hidden = false;
+
     $("avatarInitial").hidden = true;
+
 };
+
+
+// Если фотографию загрузить не удалось
 
 $("avatarImage").onerror = () => {
+
     $("avatarImage").hidden = true;
+
     $("avatarInitial").hidden = false;
+
 };
 
-// Изменение имени пользователя
 
-$("profileForm").onsubmit = event => {
-    event.preventDefault();
-
-    const name = $("profileName").value.trim();
-
-    if (!name) {
-        return showMessage("Введите имя.");
-    }
-
-    run(async () => {
-        const user = auth.currentUser;
-
-        if (!user) return;
-
-        await updateProfile(user, {
-            displayName: name
-        });
-
-        renderProfile(user);
-
-        showMessage("Имя сохранено.", "success");
-    });
-};
-
-// Привязка дополнительных способов входа
-
-function linkProvider(id) {
-    run(async () => {
-        const user = auth.currentUser;
-
-        if (!user) return;
-
-        await linkWithPopup(user, getProvider(id));
-        await reload(user);
-
-        renderProfile(user);
-
-        showMessage(
-            "Новый способ входа подключён.",
-            "success"
-        );
-    });
-}
-
-$("linkGoogle").onclick = () => linkProvider("google");
-$("linkGithub").onclick = () => linkProvider("github");
-
-// Подтверждение электронной почты
-
-$("verifyBtn").onclick = () => {
-    run(async () => {
-        const user = auth.currentUser;
-
-        if (!user || !user.email) return;
-
-        await sendEmailVerification(user);
-
-        showMessage(
-            "Письмо отправлено. После подтверждения обновите данные аккаунта.",
-            "success"
-        );
-    });
-};
-
-// Обновление информации об аккаунте
-
-$("refreshBtn").onclick = () => {
-    run(async () => {
-        const user = auth.currentUser;
-
-        if (!user) return;
-
-        await reload(user);
-
-        renderProfile(user);
-
-        showMessage("Данные обновлены.", "success");
-    });
-};
-
-// Выход из аккаунта
+// ==================== ВЫХОД ИЗ АККАУНТА ====================
 
 $("logoutBtn").onclick = () => {
+
     run(async () => {
+
         await signOut(auth);
 
-        showMessage(
-            "Вы вышли из аккаунта.",
-            "success"
-        );
+        clearMessage();
+
     });
+
 };
 
-// Отслеживание состояния авторизации
+
+// ==================== СОСТОЯНИЕ АВТОРИЗАЦИИ ====================
 
 onAuthStateChanged(auth, user => {
+
+    clearMessage();
 
     if (user) {
 
         $("authForm").reset();
 
         hidePasswords();
+
         updateStrength();
+
         renderProfile(user);
 
     } else {
 
         $("avatarImage").removeAttribute("src");
+
         $("avatarImage").hidden = true;
 
+        $("avatarInitial").hidden = false;
+
         $("userName").textContent = "";
-        $("userEmail").textContent = "";
-        $("profileName").value = "";
 
         $("authForm").reset();
+
         $("resetForm").reset();
 
         mode = "login";
 
         hidePasswords();
+
         syncMode();
+
         showScreen("authScreen");
+
     }
 
 }, error => {
+
     showScreen("authScreen");
+
     showMessage(friendlyError(error));
+
 });
 
 </script>
