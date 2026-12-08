@@ -1078,7 +1078,6 @@ class _AuthPageState extends State<AuthPage> {
       ),
     );
   }
-
   // Индикатор загрузки и уведомления
   Widget statusPanel() {
     return Column(
