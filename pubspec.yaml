@@ -1,5 +1,5 @@
 name: auth_app
-description: Flutter Web Firebase Authentication
+description: Flutter Firebase Authentication
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -12,6 +12,7 @@ dependencies:
   firebase_core: 4.13.0
   firebase_auth: 6.5.7
   firebase_database: 12.4.7
+  google_sign_in: ^7.2.0
 
 flutter:
   uses-material-design: true
