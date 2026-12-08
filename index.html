@@ -336,24 +336,6 @@ h2 {
     color: var(--text);
 }
 
-.forgot {
-    text-align: right;
-    margin-bottom: 18px;
-}
-
-.link {
-    background: none;
-    color: var(--accent);
-    border: none;
-    padding: 0;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-.link:hover {
-    text-decoration: underline;
-}
-
 /* ==================== КНОПКИ ==================== */
 
 .btn {
@@ -717,7 +699,7 @@ h2 {
 
 <main class="layout" id="layout">
 
-    <!-- Фиолетовая панель без текста -->
+    <!-- Фиолетовая панель -->
 
     <aside class="hero" aria-hidden="true">
 
@@ -982,7 +964,6 @@ h2 {
 
         </div>
 
-    
         <!-- ==================== ЛИЧНЫЙ КАБИНЕТ ==================== -->
 
         <div id="profileScreen" class="screen" hidden>
@@ -1075,8 +1056,7 @@ import {
     GoogleAuthProvider,
     GithubAuthProvider,
     signOut,
-    updateProfile,
-    sendPasswordResetEmail
+    updateProfile
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
 
@@ -1153,7 +1133,6 @@ function showScreen(id) {
 
         "initial",
         "authScreen",
-        "resetScreen",
         "profileScreen"
 
     ];
@@ -1469,8 +1448,6 @@ function syncMode() {
 
     $("strength").hidden = !register;
 
-    $("forgotRow").hidden = register;
-
     $("passwordInput").autocomplete =
 
         register ? "new-password" : "current-password";
@@ -1695,63 +1672,6 @@ $("googleBtn").onclick = () => socialLogin("google");
 $("githubBtn").onclick = () => socialLogin("github");
 
 
-// ==================== ВОССТАНОВЛЕНИЕ ПАРОЛЯ ====================
-
-$("forgotBtn").onclick = () => {
-
-    $("resetEmail").value = $("emailInput").value;
-
-    clearMessage();
-
-    showScreen("resetScreen");
-
-};
-
-
-$("backBtn").onclick = () => {
-
-    $("emailInput").value = $("resetEmail").value;
-
-    setMode("login");
-
-};
-
-
-$("resetForm").onsubmit = event => {
-
-    event.preventDefault();
-
-    const email = $("resetEmail").value.trim();
-
-    run(async () => {
-
-        try {
-
-            await sendPasswordResetEmail(auth, email);
-
-        } catch (error) {
-
-            if (error.code !== "auth/user-not-found") {
-
-                throw error;
-
-            }
-
-        }
-
-        showMessage(
-
-            "Если аккаунт существует, ссылка для восстановления будет отправлена на почту.",
-
-            "success"
-
-        );
-
-    });
-
-};
-
-
 // ==================== ЛИЧНЫЙ КАБИНЕТ ====================
 
 function renderProfile(user) {
@@ -1828,80 +1748,40 @@ function renderProfile(user) {
 $("avatarImage").onload = () => {
 
     if (!auth.currentUser) return;
-
     $("avatarImage").hidden = false;
-
     $("avatarInitial").hidden = true;
-
 };
-
-
 // Если фотографию загрузить не удалось
-
 $("avatarImage").onerror = () => {
-
     $("avatarImage").hidden = true;
-
     $("avatarInitial").hidden = false;
-
 };
-
-
 // ==================== ВЫХОД ИЗ АККАУНТА ====================
-
 $("logoutBtn").onclick = () => {
-
     run(async () => {
-
         await signOut(auth);
-
         clearMessage();
-
     });
-
 };
-
-
 // ==================== СОСТОЯНИЕ АВТОРИЗАЦИИ ====================
-
 onAuthStateChanged(auth, user => {
-
     clearMessage();
-
     if (user) {
-
         $("authForm").reset();
-
         hidePasswords();
-
         updateStrength();
-
         renderProfile(user);
-
     } else {
-
         $("avatarImage").removeAttribute("src");
-
         $("avatarImage").hidden = true;
-
         $("avatarInitial").hidden = false;
-
         $("userName").textContent = "";
-
         $("authForm").reset();
-
-        $("resetForm").reset();
-
         mode = "login";
-
         hidePasswords();
-
         syncMode();
-
         showScreen("authScreen");
-
     }
-
 }, error => {
 
     showScreen("authScreen");
