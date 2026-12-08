@@ -12,6 +12,7 @@ Future<void> main() async {
   runApp(const AuthApp());
 }
 
+// Основное приложение
 class AuthApp extends StatefulWidget {
   const AuthApp({super.key});
 
@@ -39,6 +40,7 @@ class _AuthAppState extends State<AuthApp> {
     );
   }
 
+  // Настройка цветовой палитры
   ThemeData createTheme(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     return ThemeData(
@@ -72,6 +74,7 @@ class _AuthAppState extends State<AuthApp> {
   }
 }
 
+// Страница авторизации
 class AuthPage extends StatefulWidget {
   final bool dark;
   final VoidCallback onThemeChanged;
@@ -86,10 +89,10 @@ class AuthPage extends StatefulWidget {
   State<AuthPage> createState() => _AuthPageState();
 }
 
-class _AuthPageState extends State<AuthPage>
-    with SingleTickerProviderStateMixin {
+class _AuthPageState extends State<AuthPage> {
   final auth = FirebaseAuth.instance;
   final database = FirebaseDatabase.instance;
+  late final Stream<User?> authStream;
 
   final nameController = TextEditingController();
   final emailController = TextEditingController();
@@ -97,10 +100,9 @@ class _AuthPageState extends State<AuthPage>
   final confirmController = TextEditingController();
   final aboutController = TextEditingController();
 
-  late final AnimationController animation;
-
   bool register = false;
   bool busy = false;
+  bool loadingProfile = false;
   bool hidePassword = true;
   bool hideConfirm = true;
   bool success = false;
@@ -112,15 +114,11 @@ class _AuthPageState extends State<AuthPage>
   @override
   void initState() {
     super.initState();
-    animation = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 3),
-    )..repeat(reverse: true);
+    authStream = auth.userChanges();
   }
 
   @override
   void dispose() {
-    animation.dispose();
     nameController.dispose();
     emailController.dispose();
     passwordController.dispose();
@@ -135,7 +133,7 @@ class _AuthPageState extends State<AuthPage>
       password.length >= 8,
       RegExp(r'[A-Z]').hasMatch(password),
       RegExp(r'[a-z]').hasMatch(password),
-      RegExp(r'[^a-zA-Z0-9\s]').hasMatch(password),
+      RegExp(r'[!@#$%^&*(),.?":;{}|<>_+=~`/\\-]').hasMatch(password),
     ];
   }
 
@@ -153,6 +151,7 @@ class _AuthPageState extends State<AuthPage>
     if (error is FirebaseException) {
       switch (error.code) {
         case 'invalid-credential':
+        case 'invalid-login-credentials':
         case 'wrong-password':
         case 'user-not-found':
           return 'Неверная почта или пароль.';
@@ -162,10 +161,14 @@ class _AuthPageState extends State<AuthPage>
           return 'Некорректная электронная почта.';
         case 'weak-password':
           return 'Пароль недостаточно надёжный.';
+        case 'password-does-not-meet-requirements':
+          return 'Пароль не соответствует требованиям Firebase.';
         case 'popup-closed-by-user':
           return 'Окно авторизации закрыто.';
         case 'popup-blocked':
           return 'Разрешите всплывающие окна.';
+        case 'cancelled-popup-request':
+          return 'Авторизация отменена.';
         case 'account-exists-with-different-credential':
           return 'Войдите первоначальным способом.';
         case 'network-request-failed':
@@ -176,6 +179,8 @@ class _AuthPageState extends State<AuthPage>
           return 'Домен не разрешён в Firebase.';
         case 'operation-not-allowed':
           return 'Способ входа отключён в Firebase.';
+        case 'user-disabled':
+          return 'Аккаунт отключён.';
         case 'permission-denied':
         case 'PERMISSION_DENIED':
           return 'Проверьте правила доступа к базе.';
@@ -207,6 +212,8 @@ class _AuthPageState extends State<AuthPage>
 
   // Вход и регистрация
   Future<void> authenticate() async {
+    if (busy) return;
+
     final email = emailController.text.trim();
     final password = passwordController.text;
     final name = nameController.text.trim();
@@ -248,6 +255,7 @@ class _AuthPageState extends State<AuthPage>
         );
       }
 
+      if (!mounted) return;
       passwordController.clear();
       confirmController.clear();
       nameController.clear();
@@ -262,6 +270,8 @@ class _AuthPageState extends State<AuthPage>
         'prompt': 'select_account',
       });
       await auth.signInWithPopup(provider);
+
+      if (!mounted) return;
       passwordController.clear();
       confirmController.clear();
     });
@@ -271,6 +281,8 @@ class _AuthPageState extends State<AuthPage>
   Future<void> githubLogin() async {
     await run(() async {
       await auth.signInWithPopup(GithubAuthProvider());
+
+      if (!mounted) return;
       passwordController.clear();
       confirmController.clear();
     });
@@ -302,14 +314,19 @@ class _AuthPageState extends State<AuthPage>
     return '';
   }
 
-  // Путь к данным пользователя в базе
+  // Путь к данным пользователя
   DatabaseReference userRef(User user) {
     return database.ref('users/${user.uid}');
   }
 
   // Запись данных в Realtime Database
   Future<void> saveData(User user) async {
+    if (loadingProfile) return;
+
     await run(() async {
+      final currentUser = auth.currentUser;
+      if (currentUser == null || currentUser.uid != user.uid) return;
+
       final about = aboutController.text.trim();
 
       if (about.length > 500) {
@@ -317,21 +334,29 @@ class _AuthPageState extends State<AuthPage>
         return;
       }
 
-      await userRef(user).set({
-        'name': userName(user),
-        'email': user.email ?? '',
-        'photoURL': userPhoto(user),
+      await userRef(currentUser).set({
+        'name': userName(currentUser),
+        'email': currentUser.email ?? '',
+        'photoURL': userPhoto(currentUser),
         'about': about,
         'updatedAt': ServerValue.timestamp,
       });
 
       if (!mounted || auth.currentUser?.uid != user.uid) return;
 
+      aboutController.text = about;
       notify('Данные успешно сохранены в БД.', ok: true);
 
-      final snapshot = await userRef(user).get();
-      if (!mounted || auth.currentUser?.uid != user.uid) return;
-      setSavedTime(snapshot.child('updatedAt').value);
+      try {
+        final snapshot = await userRef(user).get();
+
+        if (!mounted || auth.currentUser?.uid != user.uid) return;
+        setSavedTime(snapshot.child('updatedAt').value);
+      } catch (_) {
+        if (mounted && auth.currentUser?.uid == user.uid) {
+          setSavedTime(null);
+        }
+      }
     });
   }
 
@@ -362,6 +387,7 @@ class _AuthPageState extends State<AuthPage>
     }
   }
 
+  // Отображение времени сохранения
   void setSavedTime(Object? value) {
     if (!mounted) return;
 
@@ -370,6 +396,7 @@ class _AuthPageState extends State<AuthPage>
         final date = DateTime.fromMillisecondsSinceEpoch(
           value.toInt(),
         );
+
         String two(int number) {
           return number.toString().padLeft(2, '0');
         }
@@ -385,11 +412,13 @@ class _AuthPageState extends State<AuthPage>
 
   // Автоматическая загрузка после входа
   Future<void> autoLoad(User user) async {
-    if (loadedUid == user.uid) return;
-
-    loadedUid = user.uid;
+    if (!mounted ||
+        auth.currentUser?.uid != user.uid ||
+        loadedUid == user.uid) return;
 
     setState(() {
+      loadedUid = user.uid;
+      loadingProfile = true;
       aboutController.clear();
       savedTime = null;
     });
@@ -399,6 +428,10 @@ class _AuthPageState extends State<AuthPage>
     } catch (error) {
       if (auth.currentUser?.uid == user.uid) {
         notify(errorText(error));
+      }
+    } finally {
+      if (mounted && auth.currentUser?.uid == user.uid) {
+        setState(() => loadingProfile = false);
       }
     }
   }
@@ -412,10 +445,12 @@ class _AuthPageState extends State<AuthPage>
 
       setState(() {
         loadedUid = null;
+        loadingProfile = false;
         savedTime = null;
         register = false;
         hidePassword = true;
         hideConfirm = true;
+        message = '';
         aboutController.clear();
         nameController.clear();
         emailController.clear();
@@ -425,13 +460,13 @@ class _AuthPageState extends State<AuthPage>
     });
   }
 
-  // Основной интерфейс
+  // Основной интерфейс по центру экрана
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: StreamBuilder<User?>(
-          stream: auth.userChanges(),
+          stream: authStream,
           builder: (context, snapshot) {
             final user = snapshot.data;
 
@@ -445,6 +480,7 @@ class _AuthPageState extends State<AuthPage>
 
             return Column(
               children: [
+                // Переключатель темы
                 Padding(
                   padding: const EdgeInsets.all(20),
                   child: Align(
@@ -464,64 +500,67 @@ class _AuthPageState extends State<AuthPage>
                     ),
                   ),
                 ),
+
+                // Центральная карточка
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      final mobile = constraints.maxWidth < 800;
-
                       return SingleChildScrollView(
                         padding: const EdgeInsets.all(20),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxWidth: user != null || mobile
-                                  ? 440
-                                  : 1000,
-                            ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: widget.dark
-                                    ? const Color(0xFF191B2A)
-                                    : Colors.white,
-                                borderRadius:
-                                    BorderRadius.circular(26),
-                                border: Border.all(
-                                  color: widget.dark
-                                      ? const Color(0xFF34384C)
-                                      : const Color(0xFFDCE0EE),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withAlpha(25),
-                                    blurRadius: 40,
-                                    offset: const Offset(0, 15),
-                                  ),
-                                ],
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: constraints.maxHeight > 40
+                                ? constraints.maxHeight - 40
+                                : 0,
+                          ),
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: 440,
                               ),
-                              clipBehavior: Clip.antiAlias,
-                              child: snapshot.connectionState ==
-                                      ConnectionState.waiting
-                                  ? const Padding(
-                                      padding: EdgeInsets.all(60),
-                                      child: Center(
-                                        child:
-                                            CircularProgressIndicator(),
-                                      ),
-                                    )
-                                  : user != null
-                                      ? profilePanel(user)
-                                      : mobile
-                                          ? authPanel()
-                                          : Row(
-                                              children: [
-                                                Expanded(
-                                                  child: heroPanel(),
-                                                ),
-                                                Expanded(
-                                                  child: authPanel(),
-                                                ),
-                                              ],
+                              child: Container(
+                                width: double.infinity,
+                                decoration: BoxDecoration(
+                                  color: widget.dark
+                                      ? const Color(0xFF191B2A)
+                                      : Colors.white,
+                                  borderRadius:
+                                      BorderRadius.circular(26),
+                                  border: Border.all(
+                                    color: widget.dark
+                                        ? const Color(0xFF34384C)
+                                        : const Color(0xFFDCE0EE),
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withAlpha(25),
+                                      blurRadius: 40,
+                                      offset: const Offset(0, 15),
+                                    ),
+                                  ],
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: snapshot.hasError
+                                    ? Padding(
+                                        padding: const EdgeInsets.all(30),
+                                        child: Text(
+                                          errorText(snapshot.error!),
+                                          textAlign: TextAlign.center,
+                                        ),
+                                      )
+                                    : snapshot.connectionState ==
+                                            ConnectionState.waiting
+                                        ? const Padding(
+                                            padding: EdgeInsets.all(60),
+                                            child: Center(
+                                              child:
+                                                  CircularProgressIndicator(),
                                             ),
+                                          )
+                                        : user != null
+                                            ? profilePanel(user)
+                                            : authPanel(),
+                              ),
                             ),
                           ),
                         ),
@@ -537,93 +576,7 @@ class _AuthPageState extends State<AuthPage>
     );
   }
 
-  // Фиолетовая панель с анимированным щитом
-  Widget heroPanel() {
-    return Container(
-      height: 600,
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF30266F),
-            Color(0xFF5143B5),
-            Color(0xFF282353),
-          ],
-        ),
-      ),
-      child: Stack(
-        clipBehavior: Clip.hardEdge,
-        children: [
-          Positioned(
-            top: -150,
-            right: -200,
-            child: circle(420),
-          ),
-          Positioned(
-            bottom: -180,
-            left: -180,
-            child: circle(350),
-          ),
-          Center(
-            child: AnimatedBuilder(
-              animation: animation,
-              builder: (context, child) {
-                return Transform.translate(
-                  offset: Offset(0, -12 * animation.value),
-                  child: Transform.rotate(
-                    angle: -0.15,
-                    child: child,
-                  ),
-                );
-              },
-              child: Container(
-                width: 180,
-                height: 180,
-                decoration: BoxDecoration(
-                  color: Colors.white.withAlpha(25),
-                  borderRadius: BorderRadius.circular(45),
-                  border: Border.all(
-                    color: Colors.white.withAlpha(65),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withAlpha(40),
-                      blurRadius: 40,
-                      offset: const Offset(0, 20),
-                    ),
-                  ],
-                ),
-                child: Transform.rotate(
-                  angle: 0.15,
-                  child: const Icon(
-                    Icons.verified_user_outlined,
-                    size: 95,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget circle(double size) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(
-          color: Colors.white.withAlpha(35),
-        ),
-      ),
-    );
-  }
-
-  // Форма авторизации
+  // Форма авторизации и регистрации
   Widget authPanel() {
     return Padding(
       padding: const EdgeInsets.all(32),
@@ -632,6 +585,7 @@ class _AuthPageState extends State<AuthPage>
         children: [
           Text(
             register ? 'Создайте аккаунт' : 'С возвращением!',
+            textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -642,8 +596,11 @@ class _AuthPageState extends State<AuthPage>
             register
                 ? 'Заполните данные для регистрации.'
                 : 'Войдите в свой аккаунт.',
+            textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
+
+          // Вкладки входа и регистрации
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
@@ -664,6 +621,8 @@ class _AuthPageState extends State<AuthPage>
             ),
           ),
           const SizedBox(height: 24),
+
+          // Поле имени при регистрации
           if (register) ...[
             field(
               controller: nameController,
@@ -672,24 +631,33 @@ class _AuthPageState extends State<AuthPage>
             ),
             const SizedBox(height: 16),
           ],
+
+          // Электронная почта
           field(
             controller: emailController,
             label: 'Электронная почта',
             icon: Icons.email_outlined,
           ),
           const SizedBox(height: 16),
+
+          // Поле пароля
           TextField(
             controller: passwordController,
             enabled: !busy,
             obscureText: hidePassword,
             onChanged: (_) => setState(() {}),
+            onSubmitted: (_) {
+              if (!register) authenticate();
+            },
             decoration: InputDecoration(
               labelText: 'Пароль',
               prefixIcon: const Icon(Icons.lock_outline),
               suffixIcon: IconButton(
-                onPressed: () {
-                  setState(() => hidePassword = !hidePassword);
-                },
+                onPressed: busy
+                    ? null
+                    : () {
+                        setState(() => hidePassword = !hidePassword);
+                      },
                 icon: Icon(
                   hidePassword
                       ? Icons.visibility_outlined
@@ -698,6 +666,8 @@ class _AuthPageState extends State<AuthPage>
               ),
             ),
           ),
+
+          // Подтверждение пароля
           if (register) ...[
             const SizedBox(height: 10),
             passwordMeter(),
@@ -706,13 +676,16 @@ class _AuthPageState extends State<AuthPage>
               controller: confirmController,
               enabled: !busy,
               obscureText: hideConfirm,
+              onSubmitted: (_) => authenticate(),
               decoration: InputDecoration(
                 labelText: 'Повторите пароль',
                 prefixIcon: const Icon(Icons.lock_outline),
                 suffixIcon: IconButton(
-                  onPressed: () {
-                    setState(() => hideConfirm = !hideConfirm);
-                  },
+                  onPressed: busy
+                      ? null
+                      : () {
+                          setState(() => hideConfirm = !hideConfirm);
+                        },
                   icon: Icon(
                     hideConfirm
                         ? Icons.visibility_outlined
@@ -723,27 +696,40 @@ class _AuthPageState extends State<AuthPage>
             ),
           ],
           const SizedBox(height: 20),
+
+          // Основная кнопка авторизации
           primaryButton(
             register ? 'Зарегистрироваться' : 'Войти',
             authenticate,
           ),
           const SizedBox(height: 22),
+
+          // Разделитель
           const Row(
             children: [
               Expanded(child: Divider()),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 12),
-                child: Text('или продолжить через'),
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                child: Text(
+                  'или продолжить через',
+                  style: TextStyle(fontSize: 12),
+                ),
               ),
               Expanded(child: Divider()),
             ],
           ),
           const SizedBox(height: 16),
+
+          // Google и GitHub
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: busy ? null : googleLogin,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(44),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
                   icon: const Text(
                     'G',
                     style: TextStyle(
@@ -759,6 +745,10 @@ class _AuthPageState extends State<AuthPage>
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: busy ? null : githubLogin,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(44),
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
                   icon: const Icon(Icons.code),
                   label: const Text('GitHub'),
                 ),
@@ -795,12 +785,16 @@ class _AuthPageState extends State<AuthPage>
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(9),
         ),
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        padding: const EdgeInsets.symmetric(
+          vertical: 14,
+          horizontal: 5,
+        ),
       ),
       child: Text(title),
     );
   }
 
+  // Стандартное поле ввода
   Widget field({
     required TextEditingController controller,
     required String label,
@@ -877,12 +871,14 @@ class _AuthPageState extends State<AuthPage>
   Widget profilePanel(User user) {
     final name = userName(user);
     final photo = userPhoto(user);
+    final dataBusy = busy || loadingProfile || loadedUid != user.uid;
 
     return Padding(
       padding: const EdgeInsets.all(32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          // Фотография аккаунта
           Center(
             child: Container(
               width: 120,
@@ -897,7 +893,7 @@ class _AuthPageState extends State<AuthPage>
                 ),
               ),
               child: ClipOval(
-                child: photo.isNotEmpty
+                child: photo.startsWith('https://')
                     ? Image.network(
                         photo,
                         fit: BoxFit.cover,
@@ -910,6 +906,8 @@ class _AuthPageState extends State<AuthPage>
             ),
           ),
           const SizedBox(height: 24),
+
+          // Название аккаунта
           Text(
             name,
             textAlign: TextAlign.center,
@@ -919,9 +917,11 @@ class _AuthPageState extends State<AuthPage>
             ),
           ),
           const SizedBox(height: 25),
+
+          // Данные пользователя
           TextField(
             controller: aboutController,
-            enabled: !busy,
+            enabled: !dataBusy,
             maxLength: 500,
             minLines: 3,
             maxLines: 6,
@@ -932,13 +932,17 @@ class _AuthPageState extends State<AuthPage>
             ),
           ),
           const SizedBox(height: 10),
+
+          // Запись в базу данных
           primaryButton(
             'Сохранить данные',
-            () => saveData(user),
+            dataBusy ? null : () => saveData(user),
           ),
           const SizedBox(height: 10),
+
+          // Чтение из базы данных
           OutlinedButton(
-            onPressed: busy
+            onPressed: dataBusy
                 ? null
                 : () => run(() => loadData(user)),
             style: OutlinedButton.styleFrom(
@@ -949,6 +953,8 @@ class _AuthPageState extends State<AuthPage>
             ),
             child: const Text('Загрузить данные'),
           ),
+
+          // Время последнего сохранения
           if (savedTime != null) ...[
             const SizedBox(height: 12),
             Text(
@@ -961,6 +967,8 @@ class _AuthPageState extends State<AuthPage>
             ),
           ],
           const SizedBox(height: 20),
+
+          // Выход из аккаунта
           OutlinedButton.icon(
             onPressed: busy ? null : logout,
             icon: const Icon(Icons.logout),
@@ -979,11 +987,13 @@ class _AuthPageState extends State<AuthPage>
     );
   }
 
+  // Аватар при отсутствии фотографии
   Widget avatarLetter(String name) {
     return Center(
       child: Text(
-        name.isEmpty ? 'U' : String.fromCharCode(name.runes.first)
-            .toUpperCase(),
+        name.isEmpty
+            ? 'U'
+            : String.fromCharCode(name.runes.first).toUpperCase(),
         style: const TextStyle(
           fontSize: 48,
           fontWeight: FontWeight.bold,
@@ -993,10 +1003,10 @@ class _AuthPageState extends State<AuthPage>
     );
   }
 
-  // Основная кнопка
+  // Основная фиолетовая кнопка
   Widget primaryButton(
     String text,
-    VoidCallback action,
+    VoidCallback? action,
   ) {
     return FilledButton(
       onPressed: busy ? null : action,
@@ -1010,16 +1020,18 @@ class _AuthPageState extends State<AuthPage>
       ),
       child: Text(
         text,
-        style: const TextStyle(fontWeight: FontWeight.bold),
+        style: const TextStyle(
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
 
-  // Индикатор загрузки и сообщения
+  // Индикатор загрузки и уведомления
   Widget statusPanel() {
     return Column(
       children: [
-        if (busy) ...[
+        if (busy || loadingProfile) ...[
           const SizedBox(height: 20),
           const CircularProgressIndicator(),
         ],
