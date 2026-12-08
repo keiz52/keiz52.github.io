@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "219230955934",
+    "firebase_url": "https://auth-ecb80-default-rtdb.firebaseio.com",
+    "project_id": "auth-ecb80",
+    "storage_bucket": "auth-ecb80.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:219230955934:android:eded4b37b85c083fc40e8f",
+        "android_client_info": {
+          "package_name": "com.keiz52.auth_app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "219230955934-eic4cg7nvkvpccsdvbaddnfvu1dcu5n4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDUFpEMk2tNUYuz3lf_lrjo8dgq7DIy3lQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "219230955934-eic4cg7nvkvpccsdvbaddnfvu1dcu5n4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
