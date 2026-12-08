@@ -16,6 +16,7 @@
             --github-hover: #000000;
             --danger: #ef4444;
             --danger-hover: #dc2626;
+            --input-border: #d1d5db;
         }
 
         body {
@@ -47,6 +48,35 @@
             font-size: 24px;
         }
 
+        .input-group {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+        }
+
+        /* Подсказка для пароля */
+        .password-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            display: block;
+            text-align: left;
+        }
+
         .btn {
             display: flex;
             align-items: center;
@@ -72,8 +102,38 @@
         .btn-google { background-color: var(--primary); }
         .btn-google:hover:not(:disabled) { background-color: var(--primary-hover); }
 
+        .btn-email { background-color: #10b981; } 
+        .btn-email:hover:not(:disabled) { background-color: #059669; }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            margin-top: -5px;
+        }
+        .btn-outline:hover:not(:disabled) {
+            background-color: var(--primary);
+            color: white;
+        }
+
         .btn-logout { background-color: var(--danger); margin-top: 20px; margin-bottom: 0; }
         .btn-logout:hover { background-color: var(--danger-hover); }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 20px 0;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px solid var(--input-border);
+        }
+        .divider::before { margin-right: 10px; }
+        .divider::after { margin-left: 10px; }
 
         #profile-section {
             display: none;
@@ -100,6 +160,8 @@
             border-radius: 6px;
             font-size: 14px;
             margin-top: 15px;
+            text-align: left;
+            word-break: break-word;
         }
 
         #error-msg { color: var(--danger); background-color: #fee2e2; border: 1px solid #f87171; }
@@ -125,6 +187,21 @@
         <!-- ЭКРАН ВХОДА -->
         <div id="login-section">
             <h2>Вход на сайт</h2>
+            
+            <!-- Форма Email/Пароль -->
+            <div class="input-group">
+                <input type="email" id="emailInput" placeholder="Email" autocomplete="email">
+            </div>
+            <div class="input-group">
+                <input type="password" id="passwordInput" placeholder="Пароль" autocomplete="current-password">
+                <span class="password-hint">Мин. 8 символов, заглавные, строчные и спецсимволы.</span>
+            </div>
+
+            <button id="emailLoginBtn" class="btn btn-email">Войти по почте</button>
+            <button id="emailRegisterBtn" class="btn btn-outline">Зарегистрироваться</button>
+
+            <div class="divider">или</div>
+
             <button id="githubBtn" class="btn btn-github">Войти через GitHub</button>
             <button id="googleBtn" class="btn btn-google">Войти через Google</button>
         </div>
@@ -151,11 +228,13 @@
             GoogleAuthProvider, 
             onAuthStateChanged, 
             signOut,
-            linkWithCredential
+            linkWithCredential,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword
         } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
         // Конфигурация Firebase
-        const firebaseConfig = {
+       const firebaseConfig = {
   apiKey: "AIzaSyDX0WQey6rcCV9npyMvc6TUxUpZhsL8Wqk",
   authDomain: "auth-ecb80.firebaseapp.com",
   projectId: "auth-ecb80",
@@ -179,10 +258,38 @@
         const loader = document.getElementById('loader');
         const githubBtn = document.getElementById('githubBtn');
         const googleBtn = document.getElementById('googleBtn');
+        const emailInput = document.getElementById('emailInput');
+        const passwordInput = document.getElementById('passwordInput');
+        const emailLoginBtn = document.getElementById('emailLoginBtn');
+        const emailRegisterBtn = document.getElementById('emailRegisterBtn');
 
         let pendingCredential = null;
 
-        // Функции UI
+        // --- ФУНКЦИИ ВАЛИДАЦИИ ---
+
+        // Проверка email: текст до @, текст после @, точка и домен
+        const isValidEmail = (email) => {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        };
+
+        // Проверка пароля: мин 8 символов, заглавные, строчные и спецсимволы
+        const isStrongPassword = (password) => {
+            // Минимум 8 символов
+            if (password.length < 8) return { valid: false, msg: "Пароль должен быть не менее 8 символов." };
+            // Заглавная буква
+            if (!/[A-Z]/.test(password)) return { valid: false, msg: "Пароль должен содержать хотя бы одну заглавную букву." };
+            // Строчная буква
+            if (!/[a-z]/.test(password)) return { valid: false, msg: "Пароль должен содержать хотя бы одну строчную букву." };
+            // Спецсимвол или цифра (но вы просили "кроме цифр", значит требуем именно спецсимвол)
+            // \W ищет любые символы, кроме букв и цифр (знаки препинания, спецсимволы)
+            if (!/[^A-Za-z0-9]/.test(password)) return { valid: false, msg: "Пароль должен содержать хотя бы один спецсимвол (например, !@#$%^&*)." };
+            
+            return { valid: true, msg: "" };
+        };
+
+        // --- ФУНКЦИИ UI ---
+
         const showError = (message) => {
             errorMsg.textContent = message;
             errorMsg.style.display = 'block';
@@ -201,6 +308,8 @@
             loader.style.display = isLoading ? 'block' : 'none';
             githubBtn.disabled = isLoading;
             googleBtn.disabled = isLoading;
+            emailLoginBtn.disabled = isLoading;
+            emailRegisterBtn.disabled = isLoading;
         };
 
         // Отслеживание состояния входа
@@ -221,10 +330,79 @@
                 profileSection.style.display = 'none';
                 loginSection.style.display = 'block';
                 hideMessages();
+                emailInput.value = '';
+                passwordInput.value = '';
             }
         });
 
-        // Вход через Google
+        // --- ВХОД ПО EMAIL ---
+        emailLoginBtn.addEventListener('click', () => {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value; // Пароль не тримим, пробелы могут быть частью
+
+            if (!isValidEmail(email)) {
+                showError("Введите корректный Email (пример: user@domain.com).");
+                return;
+            }
+            if (!password) {
+                showError("Введите пароль.");
+                return;
+            }
+
+            hideMessages();
+            setLoading(true);
+
+            signInWithEmailAndPassword(auth, email, password)
+                .then(() => {
+                    showSuccess("Вы успешно вошли!");
+                })
+                .catch((error) => {
+                    let msg = "Ошибка входа: ";
+                    if (error.code === 'auth/invalid-credential') msg += "Неверный email или пароль.";
+                    else if (error.code === 'auth/user-not-found') msg += "Пользователь не найден.";
+                    else if (error.code === 'auth/wrong-password') msg += "Неверный пароль.";
+                    else msg += error.message;
+                    showError(msg);
+                })
+                .finally(() => setLoading(false));
+        });
+
+        // --- РЕГИСТРАЦИЯ ПО EMAIL ---
+        emailRegisterBtn.addEventListener('click', () => {
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            if (!isValidEmail(email)) {
+                showError("Введите корректный Email (пример: user@domain.com).");
+                return;
+            }
+
+            const passCheck = isStrongPassword(password);
+            if (!passCheck.valid) {
+                showError(passCheck.msg);
+                return;
+            }
+
+            hideMessages();
+            setLoading(true);
+
+            createUserWithEmailAndPassword(auth, email, password)
+                .then(() => {
+                    showSuccess("Аккаунт создан и выполнен вход!");
+                })
+                .catch((error) => {
+                    let msg = "Ошибка регистрации: ";
+                    if (error.code === 'auth/email-already-in-use') msg += "Этот email уже занят.";
+                    else if (error.code === 'auth/weak-password') msg += "Слишком слабый пароль.";
+                    else if (error.code === 'auth/invalid-email') msg += "Некорректный email.";
+                    else msg += error.message;
+                    showError(msg);
+                })
+                .finally(() => setLoading(false));
+        });
+
+
+        // --- ВХОД ЧЕРЕЗ GOOGLE ---
         googleBtn.addEventListener('click', () => {
             hideMessages();
             setLoading(true);
@@ -249,7 +427,7 @@
                 .finally(() => setLoading(false));
         });
 
-        // Вход через GitHub
+        // --- ВХОД ЧЕРЕЗ GITHUB ---
         githubBtn.addEventListener('click', () => {
             hideMessages();
             setLoading(true);
@@ -270,7 +448,6 @@
                 })
                 .catch((error) => {
                     if (error.code === 'auth/account-exists-with-different-credential') {
-                        // ИСПОЛЬЗУЕМ credentialFromError
                         pendingCredential = GithubAuthProvider.credentialFromError(error);
                         const email = error.customData.email;
                         
