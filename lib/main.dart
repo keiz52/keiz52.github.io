@@ -998,16 +998,6 @@ class _ProfilePageState extends State<ProfilePage> {
                         ? null
                         : () => openEditor(about),
                   ),
-                  const SizedBox(height: 10),
-
-                  OutlinedButton.icon(
-                    onPressed: widget.busy ? null : refreshData,
-                    icon: const Icon(Icons.refresh),
-                    label: const Text('Загрузить данные'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                    ),
-                  ),
 
                   if (savedTime.isNotEmpty) ...[
                     const SizedBox(height: 12),
