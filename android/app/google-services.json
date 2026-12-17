@@ -15,6 +15,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "219230955934-pqa4oda4kps6ar9qn379nsceb2eus0pq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.keiz52.auth_app",
+            "certificate_hash": "84e0819cbe13cd2d4c576911acd89285409589a9"
+          }
+        },
+        {
           "client_id": "219230955934-eic4cg7nvkvpccsdvbaddnfvu1dcu5n4.apps.googleusercontent.com",
           "client_type": 3
         }
