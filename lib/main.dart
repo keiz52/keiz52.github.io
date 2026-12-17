@@ -6,13 +6,166 @@ import 'package:firebase_database/firebase_database.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'firebase_options.dart';
 
-// Запуск приложения и подключение Firebase
+// Подключение Firebase
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
   runApp(const AuthApp());
+}
+
+// Получение имени пользователя
+String userName(User user) {
+  if (user.displayName?.isNotEmpty == true) {
+    return user.displayName!;
+  }
+  for (final provider in user.providerData) {
+    if (provider.displayName?.isNotEmpty == true) {
+      return provider.displayName!;
+    }
+  }
+  return user.email?.split('@').first ?? 'Пользователь';
+}
+
+// Получение фотографии пользователя
+String userPhoto(User user) {
+  if (user.photoURL?.isNotEmpty == true) {
+    return user.photoURL!;
+  }
+  for (final provider in user.providerData) {
+    if (provider.photoURL?.isNotEmpty == true) {
+      return provider.photoURL!;
+    }
+  }
+  return '';
+}
+
+// Ссылка на данные пользователя
+DatabaseReference userRef(User user) {
+  return FirebaseDatabase.instance.ref('users/${user.uid}');
+}
+
+// Обработка ошибок
+String errorText(Object error) {
+  if (error is GoogleSignInException) {
+    if (error.code == GoogleSignInExceptionCode.canceled) {
+      return 'Авторизация Google отменена.';
+    }
+    return 'Ошибка Google: ${error.description ?? error.code.name}';
+  }
+  if (error is FirebaseException) {
+    switch (error.code) {
+      case 'invalid-credential':
+      case 'invalid-login-credentials':
+      case 'wrong-password':
+      case 'user-not-found':
+        return 'Неверная почта или пароль.';
+      case 'email-already-in-use':
+        return 'Эта почта уже зарегистрирована.';
+      case 'invalid-email':
+        return 'Некорректная электронная почта.';
+      case 'weak-password':
+        return 'Пароль недостаточно надёжный.';
+      case 'password-does-not-meet-requirements':
+        return 'Пароль не соответствует требованиям.';
+      case 'popup-closed-by-user':
+      case 'web-context-canceled':
+      case 'cancelled-popup-request':
+        return 'Авторизация отменена.';
+      case 'popup-blocked':
+        return 'Разрешите всплывающие окна.';
+      case 'account-exists-with-different-credential':
+        return 'Войдите первоначальным способом.';
+      case 'network-request-failed':
+        return 'Проверьте подключение к интернету.';
+      case 'too-many-requests':
+        return 'Слишком много попыток.';
+      case 'unauthorized-domain':
+        return 'Домен не разрешён в Firebase.';
+      case 'operation-not-allowed':
+        return 'Способ входа отключён в Firebase.';
+      case 'permission-denied':
+      case 'PERMISSION_DENIED':
+        return 'Нет доступа к базе данных.';
+      case 'user-disabled':
+        return 'Аккаунт отключён.';
+    }
+    return error.message ?? error.code;
+  }
+  return 'Не удалось выполнить действие.';
+}
+
+// Основная кнопка приложения
+Widget primaryButton(String text, VoidCallback? action) {
+  return FilledButton(
+    onPressed: action,
+    style: FilledButton.styleFrom(
+      backgroundColor: const Color(0xFF6552E8),
+      foregroundColor: Colors.white,
+      minimumSize: const Size.fromHeight(48),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    ),
+    child: Text(
+      text,
+      style: const TextStyle(fontWeight: FontWeight.bold),
+    ),
+  );
+}
+
+// Универсальная карточка по центру экрана
+class CenterCard extends StatelessWidget {
+  final Widget child;
+  const CenterCard({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: constraints.maxHeight > 32
+                  ? constraints.maxHeight - 32
+                  : 0,
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(26),
+                  decoration: BoxDecoration(
+                    color: dark
+                        ? const Color(0xFF191B2A)
+                        : Colors.white,
+                    borderRadius: BorderRadius.circular(26),
+                    border: Border.all(
+                      color: dark
+                          ? const Color(0xFF34384C)
+                          : const Color(0xFFDCE0EE),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withAlpha(25),
+                        blurRadius: 40,
+                        offset: const Offset(0, 15),
+                      ),
+                    ],
+                  ),
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 // Основное приложение
@@ -26,22 +179,6 @@ class AuthApp extends StatefulWidget {
 class _AuthAppState extends State<AuthApp> {
   bool dark = true;
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Авторизация',
-      debugShowCheckedModeBanner: false,
-      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
-      theme: createTheme(Brightness.light),
-      darkTheme: createTheme(Brightness.dark),
-      home: AuthPage(
-        dark: dark,
-        onThemeChanged: () => setState(() => dark = !dark),
-      ),
-    );
-  }
-
-  // Настройка цветовой палитры
   ThemeData createTheme(Brightness brightness) {
     final isDark = brightness == Brightness.dark;
     return ThemeData(
@@ -73,6 +210,21 @@ class _AuthAppState extends State<AuthApp> {
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Авторизация',
+      debugShowCheckedModeBanner: false,
+      themeMode: dark ? ThemeMode.dark : ThemeMode.light,
+      theme: createTheme(Brightness.light),
+      darkTheme: createTheme(Brightness.dark),
+      home: AuthPage(
+        dark: dark,
+        onThemeChanged: () => setState(() => dark = !dark),
+      ),
+    );
+  }
 }
 
 // Страница авторизации
@@ -92,26 +244,19 @@ class AuthPage extends StatefulWidget {
 
 class _AuthPageState extends State<AuthPage> {
   final auth = FirebaseAuth.instance;
-  final database = FirebaseDatabase.instance;
   late final Stream<User?> authStream;
 
   final nameController = TextEditingController();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
   final confirmController = TextEditingController();
-  final aboutController = TextEditingController();
 
   bool register = false;
   bool busy = false;
-  bool loadingProfile = false;
   bool hidePassword = true;
   bool hideConfirm = true;
-  bool success = false;
-
-  Future<void>? googleInitialization;
   String message = '';
-  String? loadedUid;
-  String? savedTime;
+  Future<void>? googleInitialization;
 
   @override
   void initState() {
@@ -125,7 +270,6 @@ class _AuthPageState extends State<AuthPage> {
     emailController.dispose();
     passwordController.dispose();
     confirmController.dispose();
-    aboutController.dispose();
     super.dispose();
   }
 
@@ -135,91 +279,29 @@ class _AuthPageState extends State<AuthPage> {
       password.length >= 8,
       RegExp(r'[A-Z]').hasMatch(password),
       RegExp(r'[a-z]').hasMatch(password),
-      RegExp(r'[!@#$%^&*(),.?":;{}|<>_+=~`/\\-]').hasMatch(password),
+      RegExp(r'[!@#$%^&*(),.?":;{}|<>_+=~`/\\-]')
+          .hasMatch(password),
     ];
   }
 
-  // Отображение уведомлений
-  void notify(String text, {bool ok = false}) {
+  void notify(String text) {
     if (!mounted) return;
-    setState(() {
-      message = text;
-      success = ok;
-    });
-  }
-
-  // Обработка ошибок Firebase
-  String errorText(Object error) {
-    if (error is GoogleSignInException) {
-      if (error.code == GoogleSignInExceptionCode.canceled) {
-        return 'Авторизация Google отменена.';
-      }
-      return 'Ошибка Google: ${error.description ?? error.code.name}';
-    }
-
-    if (error is FirebaseException) {
-      switch (error.code) {
-        case 'invalid-credential':
-        case 'invalid-login-credentials':
-        case 'wrong-password':
-        case 'user-not-found':
-          return 'Неверная почта или пароль.';
-        case 'email-already-in-use':
-          return 'Эта почта уже зарегистрирована.';
-        case 'invalid-email':
-          return 'Некорректная электронная почта.';
-        case 'weak-password':
-          return 'Пароль недостаточно надёжный.';
-        case 'password-does-not-meet-requirements':
-          return 'Пароль не соответствует требованиям Firebase.';
-        case 'popup-closed-by-user':
-          return 'Окно авторизации закрыто.';
-        case 'popup-blocked':
-          return 'Разрешите всплывающие окна.';
-        case 'cancelled-popup-request':
-        case 'web-context-canceled':
-          return 'Авторизация отменена.';
-        case 'account-exists-with-different-credential':
-          return 'Войдите первоначальным способом.';
-        case 'network-request-failed':
-          return 'Проверьте подключение к интернету.';
-        case 'too-many-requests':
-          return 'Слишком много попыток.';
-        case 'unauthorized-domain':
-          return 'Домен не разрешён в Firebase.';
-        case 'operation-not-allowed':
-          return 'Способ входа отключён в Firebase.';
-        case 'user-disabled':
-          return 'Аккаунт отключён.';
-        case 'permission-denied':
-        case 'PERMISSION_DENIED':
-          return 'Проверьте правила доступа к базе.';
-        case 'web-context-already-presented':
-          return 'Окно авторизации уже открыто.';
-      }
-      return error.message ?? error.code;
-    }
-    return 'Не удалось выполнить действие.';
+    setState(() => message = text);
   }
 
   // Выполнение асинхронных операций
   Future<void> run(Future<void> Function() action) async {
     if (busy) return;
-
     setState(() {
       busy = true;
       message = '';
     });
-
     try {
       await action();
     } catch (error) {
-      debugPrint(error.toString());
       notify(errorText(error));
     } finally {
-      if (mounted) {
-        setState(() => busy = false);
-      }
+      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -265,7 +347,6 @@ class _AuthPageState extends State<AuthPage> {
           password: password,
         );
       }
-
       if (!mounted) return;
       passwordController.clear();
       confirmController.clear();
@@ -273,7 +354,7 @@ class _AuthPageState extends State<AuthPage> {
     });
   }
 
-  // Инициализация Google Sign-In для Android
+  // Инициализация Google для Android
   Future<void> initializeGoogle() async {
     googleInitialization ??= GoogleSignIn.instance.initialize(
       serverClientId:
@@ -296,7 +377,6 @@ class _AuthPageState extends State<AuthPage> {
 
         final googleUser =
             await GoogleSignIn.instance.authenticate();
-
         final googleAuth = googleUser.authentication;
 
         if (googleAuth.idToken == null) {
@@ -310,7 +390,6 @@ class _AuthPageState extends State<AuthPage> {
 
         await auth.signInWithCredential(credential);
       }
-
       if (!mounted) return;
       passwordController.clear();
       confirmController.clear();
@@ -321,165 +400,15 @@ class _AuthPageState extends State<AuthPage> {
   Future<void> githubLogin() async {
     await run(() async {
       final provider = GithubAuthProvider();
-
       if (kIsWeb) {
         await auth.signInWithPopup(provider);
       } else {
         await auth.signInWithProvider(provider);
       }
-
       if (!mounted) return;
       passwordController.clear();
       confirmController.clear();
     });
-  }
-
-  // Получение имени пользователя
-  String userName(User user) {
-    if (user.displayName?.isNotEmpty == true) {
-      return user.displayName!;
-    }
-    for (final provider in user.providerData) {
-      if (provider.displayName?.isNotEmpty == true) {
-        return provider.displayName!;
-      }
-    }
-    return user.email?.split('@').first ?? 'Пользователь';
-  }
-
-  // Получение фотографии аккаунта
-  String userPhoto(User user) {
-    if (user.photoURL?.isNotEmpty == true) {
-      return user.photoURL!;
-    }
-    for (final provider in user.providerData) {
-      if (provider.photoURL?.isNotEmpty == true) {
-        return provider.photoURL!;
-      }
-    }
-    return '';
-  }
-
-  // Путь к данным пользователя в Firebase
-  DatabaseReference userRef(User user) {
-    return database.ref('users/${user.uid}');
-  }
-
-  // Запись данных в Realtime Database
-  Future<void> saveData(User user) async {
-    if (loadingProfile) return;
-
-    await run(() async {
-      final currentUser = auth.currentUser;
-      if (currentUser == null || currentUser.uid != user.uid) return;
-
-      final about = aboutController.text.trim();
-
-      if (about.length > 500) {
-        notify('Максимум 500 символов.');
-        return;
-      }
-
-      await userRef(currentUser).set({
-        'name': userName(currentUser),
-        'email': currentUser.email ?? '',
-        'photoURL': userPhoto(currentUser),
-        'about': about,
-        'updatedAt': ServerValue.timestamp,
-      });
-
-      if (!mounted || auth.currentUser?.uid != user.uid) return;
-
-      aboutController.text = about;
-      notify('Данные успешно сохранены в БД.', ok: true);
-
-      try {
-        final snapshot = await userRef(user).get();
-
-        if (!mounted || auth.currentUser?.uid != user.uid) return;
-        setSavedTime(snapshot.child('updatedAt').value);
-      } catch (_) {
-        if (mounted && auth.currentUser?.uid == user.uid) {
-          setSavedTime(null);
-        }
-      }
-    });
-  }
-
-  // Чтение данных из Realtime Database
-  Future<void> loadData(
-    User user, {
-    bool notifyUser = true,
-  }) async {
-    final snapshot = await userRef(user).get();
-
-    if (!mounted || auth.currentUser?.uid != user.uid) return;
-
-    final about = snapshot.child('about').value;
-
-    setState(() {
-      aboutController.text = about is String ? about : '';
-    });
-
-    setSavedTime(snapshot.child('updatedAt').value);
-
-    if (notifyUser) {
-      notify(
-        snapshot.exists
-            ? 'Данные успешно загружены из БД.'
-            : 'Сохранённых данных пока нет.',
-        ok: true,
-      );
-    }
-  }
-
-  // Отображение времени сохранения
-  void setSavedTime(Object? value) {
-    if (!mounted) return;
-
-    setState(() {
-      if (value is num) {
-        final date = DateTime.fromMillisecondsSinceEpoch(
-          value.toInt(),
-        );
-
-        String two(int number) {
-          return number.toString().padLeft(2, '0');
-        }
-
-        savedTime =
-            '${two(date.day)}.${two(date.month)}.${date.year} '
-            '${two(date.hour)}:${two(date.minute)}';
-      } else {
-        savedTime = null;
-      }
-    });
-  }
-
-  // Автоматическая загрузка данных после входа
-  Future<void> autoLoad(User user) async {
-    if (!mounted ||
-        auth.currentUser?.uid != user.uid ||
-        loadedUid == user.uid) return;
-
-    setState(() {
-      loadedUid = user.uid;
-      loadingProfile = true;
-      aboutController.clear();
-      savedTime = null;
-    });
-
-    try {
-      await loadData(user, notifyUser: false);
-    } catch (error) {
-      if (auth.currentUser?.uid == user.uid) {
-        notify(errorText(error));
-      }
-    } finally {
-      if (mounted && auth.currentUser?.uid == user.uid) {
-        setState(() => loadingProfile = false);
-      }
-    }
   }
 
   // Выход из аккаунта
@@ -487,26 +416,18 @@ class _AuthPageState extends State<AuthPage> {
     await run(() async {
       await auth.signOut();
 
-      // Выход из Google на Android
       if (!kIsWeb && googleInitialization != null) {
         try {
           await GoogleSignIn.instance.signOut();
-        } catch (error) {
-          debugPrint(error.toString());
-        }
+        } catch (_) {}
       }
 
       if (!mounted) return;
-
       setState(() {
-        loadedUid = null;
-        loadingProfile = false;
-        savedTime = null;
         register = false;
         hidePassword = true;
         hideConfirm = true;
         message = '';
-        aboutController.clear();
         nameController.clear();
         emailController.clear();
         passwordController.clear();
@@ -515,308 +436,71 @@ class _AuthPageState extends State<AuthPage> {
     });
   }
 
-  // Основной интерфейс приложения
+  // Основной экран
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: StreamBuilder<User?>(
-          stream: authStream,
-          builder: (context, snapshot) {
-            final user = snapshot.data;
-
-            if (user != null && loadedUid != user.uid) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted && auth.currentUser?.uid == user.uid) {
-                  autoLoad(user);
-                }
-              });
-            }
-
-            return Column(
-              children: [
-                // Переключатель темы
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Align(
-                    alignment: Alignment.centerRight,
-                    child: OutlinedButton.icon(
-                      onPressed: widget.onThemeChanged,
-                      icon: Icon(
-                        widget.dark
-                            ? Icons.light_mode_outlined
-                            : Icons.dark_mode_outlined,
-                      ),
-                      label: Text(
-                        widget.dark
-                            ? 'Светлая тема'
-                            : 'Тёмная тема',
-                      ),
-                    ),
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: OutlinedButton.icon(
+                  onPressed: widget.onThemeChanged,
+                  icon: Icon(
+                    widget.dark
+                        ? Icons.light_mode_outlined
+                        : Icons.dark_mode_outlined,
+                  ),
+                  label: Text(
+                    widget.dark
+                        ? 'Светлая тема'
+                        : 'Тёмная тема',
                   ),
                 ),
+              ),
+            ),
+            Expanded(
+              child: StreamBuilder<User?>(
+                stream: authStream,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return CenterCard(
+                      child: Text(errorText(snapshot.error!)),
+                    );
+                  }
 
-                // Карточка по центру экрана
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return SingleChildScrollView(
-                        padding: const EdgeInsets.all(16),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight > 32
-                                ? constraints.maxHeight - 32
-                                : 0,
-                          ),
-                          child: Center(
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                maxWidth: 440,
-                              ),
-                              child: Container(
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: widget.dark
-                                      ? const Color(0xFF191B2A)
-                                      : Colors.white,
-                                  borderRadius:
-                                      BorderRadius.circular(26),
-                                  border: Border.all(
-                                    color: widget.dark
-                                        ? const Color(0xFF34384C)
-                                        : const Color(0xFFDCE0EE),
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withAlpha(25),
-                                      blurRadius: 40,
-                                      offset: const Offset(0, 15),
-                                    ),
-                                  ],
-                                ),
-                                clipBehavior: Clip.antiAlias,
-                                child: snapshot.hasError
-                                    ? Padding(
-                                        padding: const EdgeInsets.all(30),
-                                        child: Text(
-                                          errorText(snapshot.error!),
-                                          textAlign: TextAlign.center,
-                                        ),
-                                      )
-                                    : snapshot.connectionState ==
-                                            ConnectionState.waiting
-                                        ? const Padding(
-                                            padding: EdgeInsets.all(60),
-                                            child: Center(
-                                              child:
-                                                  CircularProgressIndicator(),
-                                            ),
-                                          )
-                                        : user != null
-                                            ? profilePanel(user)
-                                            : authPanel(),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            );
-          },
+                  if (snapshot.connectionState ==
+                      ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  }
+
+                  final user = snapshot.data;
+
+                  if (user != null) {
+                    return ProfilePage(
+                      key: ValueKey(user.uid),
+                      user: user,
+                      onLogout: logout,
+                      busy: busy,
+                    );
+                  }
+
+                  return CenterCard(child: authPanel());
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  // Форма авторизации и регистрации
-  Widget authPanel() {
-    return Padding(
-      padding: const EdgeInsets.all(26),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            register ? 'Создайте аккаунт' : 'С возвращением!',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 27,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            register
-                ? 'Заполните данные для регистрации.'
-                : 'Войдите в свой аккаунт.',
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-
-          // Вкладки входа и регистрации
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: widget.dark
-                  ? const Color(0xFF141624)
-                  : const Color(0xFFF0F2FA),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                Expanded(child: tabButton('Вход', false)),
-                Expanded(child: tabButton('Регистрация', true)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // Поле имени при регистрации
-          if (register) ...[
-            field(
-              controller: nameController,
-              label: 'Имя',
-              icon: Icons.person_outline,
-            ),
-            const SizedBox(height: 16),
-          ],
-
-          // Электронная почта
-          field(
-            controller: emailController,
-            label: 'Электронная почта',
-            icon: Icons.email_outlined,
-          ),
-          const SizedBox(height: 16),
-
-          // Пароль
-          TextField(
-            controller: passwordController,
-            enabled: !busy,
-            obscureText: hidePassword,
-            autocorrect: false,
-            enableSuggestions: false,
-            onChanged: (_) => setState(() {}),
-            onSubmitted: (_) {
-              if (!register) authenticate();
-            },
-            decoration: InputDecoration(
-              labelText: 'Пароль',
-              prefixIcon: const Icon(Icons.lock_outline),
-              suffixIcon: IconButton(
-                onPressed: busy
-                    ? null
-                    : () => setState(
-                          () => hidePassword = !hidePassword,
-                        ),
-                icon: Icon(
-                  hidePassword
-                      ? Icons.visibility_outlined
-                      : Icons.visibility_off_outlined,
-                ),
-              ),
-            ),
-          ),
-
-          // Подтверждение пароля
-          if (register) ...[
-            const SizedBox(height: 10),
-            passwordMeter(),
-            const SizedBox(height: 16),
-            TextField(
-              controller: confirmController,
-              enabled: !busy,
-              obscureText: hideConfirm,
-              autocorrect: false,
-              enableSuggestions: false,
-              onSubmitted: (_) => authenticate(),
-              decoration: InputDecoration(
-                labelText: 'Повторите пароль',
-                prefixIcon: const Icon(Icons.lock_outline),
-                suffixIcon: IconButton(
-                  onPressed: busy
-                      ? null
-                      : () => setState(
-                            () => hideConfirm = !hideConfirm,
-                          ),
-                  icon: Icon(
-                    hideConfirm
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 20),
-
-          // Кнопка входа или регистрации
-          primaryButton(
-            register ? 'Зарегистрироваться' : 'Войти',
-            authenticate,
-          ),
-          const SizedBox(height: 22),
-
-          // Разделитель способов входа
-          const Row(
-            children: [
-              Expanded(child: Divider()),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 10),
-                child: Text(
-                  'или продолжить через',
-                  style: TextStyle(fontSize: 12),
-                ),
-              ),
-              Expanded(child: Divider()),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // Кнопки Google и GitHub
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: busy ? null : googleLogin,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(44),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  icon: const Text(
-                    'G',
-                    style: TextStyle(
-                      color: Color(0xFF4285F4),
-                      fontSize: 21,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  label: const Text('Google'),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: busy ? null : githubLogin,
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size.fromHeight(44),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  icon: const Icon(Icons.code),
-                  label: const Text('GitHub'),
-                ),
-              ),
-            ],
-          ),
-          statusPanel(),
-        ],
-      ),
-    );
-  }
-
-  // Переключение вкладок
+  // Переключение между входом и регистрацией
   Widget tabButton(String title, bool value) {
     return TextButton(
       onPressed: busy
@@ -837,34 +521,12 @@ class _AuthPageState extends State<AuthPage> {
                 ? const Color(0xFF212437)
                 : Colors.white
             : Colors.transparent,
+        padding: const EdgeInsets.symmetric(vertical: 14),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(9),
         ),
-        padding: const EdgeInsets.symmetric(
-          vertical: 14,
-          horizontal: 5,
-        ),
       ),
       child: Text(title),
-    );
-  }
-
-  // Стандартное поле ввода
-  Widget field({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-  }) {
-    return TextField(
-      controller: controller,
-      enabled: !busy,
-      keyboardType: label == 'Электронная почта'
-          ? TextInputType.emailAddress
-          : TextInputType.text,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon),
-      ),
     );
   }
 
@@ -922,129 +584,280 @@ class _AuthPageState extends State<AuthPage> {
     );
   }
 
-  // Личный кабинет пользователя
-  Widget profilePanel(User user) {
-    final name = userName(user);
-    final photo = userPhoto(user);
-    final dataBusy = busy || loadingProfile || loadedUid != user.uid;
+  // Форма авторизации
+  Widget authPanel() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          register ? 'Создайте аккаунт' : 'С возвращением!',
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 27,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          register
+              ? 'Заполните данные для регистрации.'
+              : 'Войдите в свой аккаунт.',
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: 24),
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: widget.dark
+                ? const Color(0xFF141624)
+                : const Color(0xFFF0F2FA),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Row(
+            children: [
+              Expanded(child: tabButton('Вход', false)),
+              Expanded(child: tabButton('Регистрация', true)),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
 
-    return Padding(
-      padding: const EdgeInsets.all(26),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Фотография аккаунта
-          Center(
-            child: Container(
-              width: 120,
-              height: 120,
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  colors: [
-                    Color(0xFF8C78FF),
-                    Color(0xFF5142C5),
-                  ],
+        if (register) ...[
+          TextField(
+            controller: nameController,
+            enabled: !busy,
+            decoration: const InputDecoration(
+              labelText: 'Имя',
+              prefixIcon: Icon(Icons.person_outline),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
+
+        TextField(
+          controller: emailController,
+          enabled: !busy,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: 'Электронная почта',
+            prefixIcon: Icon(Icons.email_outlined),
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        TextField(
+          controller: passwordController,
+          enabled: !busy,
+          obscureText: hidePassword,
+          autocorrect: false,
+          enableSuggestions: false,
+          onChanged: (_) => setState(() {}),
+          onSubmitted: (_) {
+            if (!register) authenticate();
+          },
+          decoration: InputDecoration(
+            labelText: 'Пароль',
+            prefixIcon: const Icon(Icons.lock_outline),
+            suffixIcon: IconButton(
+              onPressed: busy
+                  ? null
+                  : () => setState(
+                        () => hidePassword = !hidePassword,
+                      ),
+              icon: Icon(
+                hidePassword
+                    ? Icons.visibility_outlined
+                    : Icons.visibility_off_outlined,
+              ),
+            ),
+          ),
+        ),
+
+        if (register) ...[
+          const SizedBox(height: 10),
+          passwordMeter(),
+          const SizedBox(height: 16),
+          TextField(
+            controller: confirmController,
+            enabled: !busy,
+            obscureText: hideConfirm,
+            autocorrect: false,
+            enableSuggestions: false,
+            onSubmitted: (_) => authenticate(),
+            decoration: InputDecoration(
+              labelText: 'Повторите пароль',
+              prefixIcon: const Icon(Icons.lock_outline),
+              suffixIcon: IconButton(
+                onPressed: busy
+                    ? null
+                    : () => setState(
+                          () => hideConfirm = !hideConfirm,
+                        ),
+                icon: Icon(
+                  hideConfirm
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
                 ),
               ),
-              child: ClipOval(
-                child: photo.startsWith('https://')
-                    ? Image.network(
-                        photo,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stack) {
-                          return avatarLetter(name);
-                        },
-                      )
-                    : avatarLetter(name),
+            ),
+          ),
+        ],
+
+        const SizedBox(height: 20),
+        primaryButton(
+          register ? 'Зарегистрироваться' : 'Войти',
+          busy ? null : authenticate,
+        ),
+        const SizedBox(height: 22),
+
+        const Row(
+          children: [
+            Expanded(child: Divider()),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 10),
+              child: Text(
+                'или продолжить через',
+                style: TextStyle(fontSize: 12),
               ),
             ),
-          ),
-          const SizedBox(height: 24),
+            Expanded(child: Divider()),
+          ],
+        ),
+        const SizedBox(height: 16),
 
-          // Имя аккаунта
-          Text(
-            name,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 26,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 25),
-
-          // Поле данных пользователя
-          TextField(
-            controller: aboutController,
-            enabled: !dataBusy,
-            maxLength: 500,
-            minLines: 3,
-            maxLines: 6,
-            decoration: const InputDecoration(
-              labelText: 'О себе',
-              hintText: 'Расскажите о себе...',
-              alignLabelWithHint: true,
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          // Запись данных в базу
-          primaryButton(
-            'Сохранить данные',
-            dataBusy ? null : () => saveData(user),
-          ),
-          const SizedBox(height: 10),
-
-          // Чтение данных из базы
-          OutlinedButton(
-            onPressed: dataBusy
-                ? null
-                : () => run(() => loadData(user)),
-            style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: busy ? null : googleLogin,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(44),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                icon: const Text(
+                  'G',
+                  style: TextStyle(
+                    color: Color(0xFF4285F4),
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                label: const Text('Google'),
               ),
             ),
-            child: const Text('Загрузить данные'),
-          ),
-
-          // Время последнего сохранения
-          if (savedTime != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              'Последнее сохранение: $savedTime',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Colors.grey,
-                fontSize: 12,
+            const SizedBox(width: 10),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: busy ? null : githubLogin,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(44),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                icon: const Icon(Icons.code),
+                label: const Text('GitHub'),
               ),
             ),
           ],
-          const SizedBox(height: 20),
+        ),
 
-          // Выход из аккаунта
-          OutlinedButton.icon(
-            onPressed: busy ? null : logout,
-            icon: const Icon(Icons.logout),
-            label: const Text('Выйти из аккаунта'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.redAccent,
-              minimumSize: const Size.fromHeight(48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
-          statusPanel(),
+        if (busy) ...[
+          const SizedBox(height: 20),
+          const Center(child: CircularProgressIndicator()),
         ],
-      ),
+
+        if (message.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Colors.redAccent),
+          ),
+        ],
+      ],
     );
   }
+}
 
-  // Аватар при отсутствии фотографии
-  Widget avatarLetter(String name) {
-    return Center(
+// Личный кабинет пользователя
+class ProfilePage extends StatefulWidget {
+  final User user;
+  final VoidCallback onLogout;
+  final bool busy;
+
+  const ProfilePage({
+    super.key,
+    required this.user,
+    required this.onLogout,
+    required this.busy,
+  });
+
+  @override
+  State<ProfilePage> createState() => _ProfilePageState();
+}
+
+class _ProfilePageState extends State<ProfilePage> {
+  late Future<DataSnapshot> profileFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    profileFuture = loadData();
+  }
+
+  // Чтение данных из Firebase
+  Future<DataSnapshot> loadData() async {
+    return await userRef(widget.user).get();
+  }
+
+  // Повторная загрузка данных
+  void refreshData() {
+    setState(() {
+      profileFuture = loadData();
+    });
+  }
+
+  // Navigator: переход на экран редактирования
+  Future<void> openEditor(String about) async {
+    final result = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => EditProfilePage(
+          user: widget.user,
+          about: about,
+        ),
+      ),
+    );
+
+    if (!mounted) return;
+
+    // Обновление профиля после сохранения
+    if (result == true) {
+      refreshData();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Данные успешно сохранены в БД.'),
+        ),
+      );
+    }
+  }
+
+  // Форматирование времени сохранения
+  String formatDate(Object? value) {
+    if (value is! num) return '';
+
+    final date = DateTime.fromMillisecondsSinceEpoch(value.toInt());
+    String two(int number) => number.toString().padLeft(2, '0');
+
+    return '${two(date.day)}.${two(date.month)}.${date.year} '
+        '${two(date.hour)}:${two(date.minute)}';
+  }
+
+  // Аватар пользователя
+  Widget avatar() {
+    final name = userName(widget.user);
+    final photo = userPhoto(widget.user);
+
+    final letter = Center(
       child: Text(
         name.isEmpty
             ? 'U'
@@ -1056,57 +869,353 @@ class _AuthPageState extends State<AuthPage> {
         ),
       ),
     );
-  }
 
-  // Основная фиолетовая кнопка
-  Widget primaryButton(String text, VoidCallback? action) {
-    return FilledButton(
-      onPressed: busy ? null : action,
-      style: FilledButton.styleFrom(
-        backgroundColor: const Color(0xFF6552E8),
-        foregroundColor: Colors.white,
-        minimumSize: const Size.fromHeight(48),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+    return Center(
+      child: Container(
+        width: 120,
+        height: 120,
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            colors: [
+              Color(0xFF8C78FF),
+              Color(0xFF5142C5),
+            ],
+          ),
         ),
-      ),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontWeight: FontWeight.bold,
+        child: ClipOval(
+          child: photo.startsWith('https://')
+              ? Image.network(
+                  photo,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stack) => letter,
+                )
+              : letter,
         ),
       ),
     );
   }
-  // Индикатор загрузки и уведомления
-  Widget statusPanel() {
-    return Column(
-      children: [
-        if (busy || loadingProfile) ...[
-          const SizedBox(height: 20),
-          const CircularProgressIndicator(),
-        ],
-        if (message.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: success ? Colors.green : Colors.redAccent,
-              ),
+
+  // Отображение личного кабинета
+  @override
+  Widget build(BuildContext context) {
+    return CenterCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          avatar(),
+          const SizedBox(height: 24),
+          Text(
+            userName(widget.user),
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.bold,
             ),
-            child: Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: success ? Colors.green : Colors.redAccent,
-              ),
+          ),
+          const SizedBox(height: 25),
+
+          // FutureBuilder: асинхронная загрузка данных из БД
+          FutureBuilder<DataSnapshot>(
+            future: profileFuture,
+            builder: (context, snapshot) {
+
+              // Состояние загрузки
+              if (snapshot.connectionState ==
+                  ConnectionState.waiting) {
+                return const Padding(
+                  padding: EdgeInsets.all(20),
+                  child: Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                );
+              }
+
+              // Обработка ошибки чтения
+              if (snapshot.hasError) {
+                return Column(
+                  children: [
+                    const Icon(
+                      Icons.error_outline,
+                      color: Colors.redAccent,
+                      size: 36,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      errorText(snapshot.error!),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      onPressed: refreshData,
+                      child: const Text('Повторить загрузку'),
+                    ),
+                  ],
+                );
+              }
+
+              // Получение данных из результата запроса
+              final data = snapshot.data;
+              final value = data?.child('about').value;
+              final about = value is String ? value : '';
+              final savedTime =
+                  formatDate(data?.child('updatedAt').value);
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'О себе',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          about.isEmpty
+                              ? 'Информация пока не добавлена.'
+                              : about,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  primaryButton(
+                    'Редактировать профиль',
+                    widget.busy
+                        ? null
+                        : () => openEditor(about),
+                  ),
+                  const SizedBox(height: 10),
+
+                  OutlinedButton.icon(
+                    onPressed: widget.busy ? null : refreshData,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('Загрузить данные'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+
+                  if (savedTime.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      'Последнее сохранение: $savedTime',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey,
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            },
+          ),
+
+          const SizedBox(height: 20),
+
+          OutlinedButton.icon(
+            onPressed: widget.busy ? null : widget.onLogout,
+            icon: const Icon(Icons.logout),
+            label: const Text('Выйти из аккаунта'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: Colors.redAccent,
+              minimumSize: const Size.fromHeight(48),
             ),
           ),
         ],
-      ],
+      ),
+    );
+  }
+}
+
+// Отдельный экран редактирования профиля
+class EditProfilePage extends StatefulWidget {
+  final User user;
+  final String about;
+
+  const EditProfilePage({
+    super.key,
+    required this.user,
+    required this.about,
+  });
+
+  @override
+  State<EditProfilePage> createState() => _EditProfilePageState();
+}
+
+class _EditProfilePageState extends State<EditProfilePage> {
+  late final TextEditingController aboutController;
+  bool saving = false;
+  String message = '';
+
+  @override
+  void initState() {
+    super.initState();
+    aboutController = TextEditingController(text: widget.about);
+  }
+
+  @override
+  void dispose() {
+    aboutController.dispose();
+    super.dispose();
+  }
+
+  // Запись данных в Firebase Realtime Database
+  Future<void> saveData() async {
+    if (saving) return;
+
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null || user.uid != widget.user.uid) {
+      setState(() {
+        message = 'Необходимо повторно войти в аккаунт.';
+      });
+      return;
+    }
+
+    final about = aboutController.text.trim();
+
+    if (about.length > 500) {
+      setState(() => message = 'Максимум 500 символов.');
+      return;
+    }
+
+    setState(() {
+      saving = true;
+      message = '';
+    });
+
+    try {
+      await userRef(user).update({
+        'name': userName(user),
+        'email': user.email ?? '',
+        'photoURL': userPhoto(user),
+        'about': about,
+        'updatedAt': ServerValue.timestamp,
+      });
+
+      if (!mounted) return;
+
+      // Navigator: возврат в личный кабинет
+      // true сообщает предыдущему экрану об изменении данных
+      Navigator.pop(context, true);
+
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        message = errorText(error);
+      });
+    } finally {
+      if (mounted) {
+        setState(() => saving = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !saving,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text('Редактирование профиля'),
+          centerTitle: true,
+          automaticallyImplyLeading: false,
+          leading: IconButton(
+            onPressed: saving
+                ? null
+                : () => Navigator.pop(context, false),
+            icon: const Icon(Icons.arrow_back),
+          ),
+        ),
+        body: SafeArea(
+          child: CenterCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(
+                  Icons.edit_note,
+                  size: 48,
+                  color: Color(0xFF8B7BFF),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'О себе',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                TextField(
+                  controller: aboutController,
+                  enabled: !saving,
+                  maxLength: 500,
+                  minLines: 4,
+                  maxLines: 8,
+                  decoration: const InputDecoration(
+                    labelText: 'Информация о себе',
+                    hintText: 'Расскажите о себе...',
+                    alignLabelWithHint: true,
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                primaryButton(
+                  'Сохранить данные',
+                  saving ? null : saveData,
+                ),
+                const SizedBox(height: 10),
+
+                OutlinedButton(
+                  onPressed: saving
+                      ? null
+                      : () => Navigator.pop(context, false),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
+                  child: const Text('Отмена'),
+                ),
+
+                if (saving) ...[
+                  const SizedBox(height: 20),
+                  const Center(
+                    child: CircularProgressIndicator(),
+                  ),
+                ],
+
+                if (message.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: Colors.redAccent,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
