@@ -9,13 +9,32 @@
   <meta name="theme-color" content="#10111b">
   <title>Авторизация</title>
   <style>
-    body {
-      margin: 0;
-      background: #10111b;
-    }
+    body { margin: 0; background: #10111b; }
   </style>
 </head>
 <body>
-  <script src="flutter_bootstrap.js" async></script>
+<script>
+window.authNotificationPermission = function() {
+  return 'Notification' in window
+    ? Notification.permission : 'unsupported';
+};
+window.authRequestNotificationPermission = async function() {
+  try {
+    return window.authNotificationPermission() === 'default'
+      ? await Notification.requestPermission()
+      : window.authNotificationPermission();
+  } catch (_) {
+    return 'unsupported';
+  }
+};
+window.authShowNotification = function(title, body) {
+  try {
+    if (window.authNotificationPermission() === 'granted') {
+      new Notification(title, {body});
+    }
+  } catch (_) {}
+};
+</script>
+<script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
