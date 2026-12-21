@@ -1,0 +1,72 @@
+ name: Firebase DB Stats
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 9 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  count-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Firebase Admin SDK
+        run: pip install firebase-admin
+
+      - name: Count users in Firebase
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          python - <<'PY'
+          import os
+          import json
+          import firebase_admin
+          from firebase_admin import credentials, db
+
+          key = json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
+
+          firebase_admin.initialize_app(
+              credentials.Certificate(key),
+              {
+                  "databaseURL": "https://auth-ecb80-default-rtdb.firebaseio.com"
+              }
+          )
+
+          users = db.reference("users").get(shallow=True)
+          count = len(users) if users else 0
+
+          print(f"Количество профилей: {count}")
+
+          os.makedirs("stats", exist_ok=True)
+
+          with open("stats/db-stats.md", "w", encoding="utf-8") as file:
+              file.write("# Firebase DB Stats\n\n")
+              file.write("| Table | Records |\n")
+              file.write("|---|---|\n")
+              file.write(f"| users | {count} |\n")
+          PY
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add stats/db-stats.md
+
+          if git diff --cached --quiet; then
+            echo "Количество записей не изменилось"
+          else
+            git commit -m "Update Firebase DB stats [skip ci]"
+            git push
+          fi
