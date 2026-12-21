@@ -1,4 +1,4 @@
- name: Firebase DB Stats
+name: Firebase DB Stats
 
 on:
   workflow_dispatch:
