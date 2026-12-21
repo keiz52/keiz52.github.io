@@ -5,8 +5,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'firebase_options.dart';
+import 'browser_notifications_stub.dart'
+    if (dart.library.js_interop) 'browser_notifications_web.dart'
+    as browserNotifications;
 
-// Подключение Firebase
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
@@ -28,7 +30,7 @@ String userName(User user) {
   return user.email?.split('@').first ?? 'Пользователь';
 }
 
-// Получение фотографии пользователя
+// Получение фотографии
 String userPhoto(User user) {
   if (user.photoURL?.isNotEmpty == true) {
     return user.photoURL!;
@@ -96,7 +98,7 @@ String errorText(Object error) {
   return 'Не удалось выполнить действие.';
 }
 
-// Основная кнопка приложения
+// Основная кнопка
 Widget primaryButton(String text, VoidCallback? action) {
   return FilledButton(
     onPressed: action,
@@ -115,7 +117,7 @@ Widget primaryButton(String text, VoidCallback? action) {
   );
 }
 
-// Универсальная карточка по центру экрана
+// Карточка по центру экрана
 class CenterCard extends StatelessWidget {
   final Widget child;
   const CenterCard({super.key, required this.child});
@@ -289,6 +291,30 @@ class _AuthPageState extends State<AuthPage> {
     setState(() => message = text);
   }
 
+  // Разрешение браузерных уведомлений
+  Future<void> enableNotifications() async {
+    final permission =
+        await browserNotifications.requestPermission();
+    if (!mounted) return;
+    setState(() {
+      message = permission == 'denied'
+          ? 'Разрешите уведомления в настройках браузера.'
+          : '';
+    });
+  }
+
+  // Уведомление при успешной авторизации или регистрации
+  void notifyAuthSuccess(bool newUser) {
+    browserNotifications.show(
+      newUser
+          ? 'Регистрация успешна!'
+          : 'Авторизация успешна!',
+      newUser
+          ? 'Ваш аккаунт успешно создан.'
+          : 'Вы успешно вошли в аккаунт.',
+    );
+  }
+
   // Выполнение асинхронных операций
   Future<void> run(Future<void> Function() action) async {
     if (busy) return;
@@ -339,6 +365,10 @@ class _AuthPageState extends State<AuthPage> {
           email: email,
           password: password,
         );
+
+        // Событие успешной регистрации
+        notifyAuthSuccess(true);
+
         await result.user?.updateDisplayName(name);
         await result.user?.reload();
       } else {
@@ -346,7 +376,11 @@ class _AuthPageState extends State<AuthPage> {
           email: email,
           password: password,
         );
+
+        // Событие успешной авторизации
+        notifyAuthSuccess(false);
       }
+
       if (!mounted) return;
       passwordController.clear();
       confirmController.clear();
@@ -363,7 +397,7 @@ class _AuthPageState extends State<AuthPage> {
     await googleInitialization;
   }
 
-  // Вход через Google на Web и Android
+  // Вход через Google
   Future<void> googleLogin() async {
     await run(() async {
       if (kIsWeb) {
@@ -371,7 +405,10 @@ class _AuthPageState extends State<AuthPage> {
         provider.setCustomParameters({
           'prompt': 'select_account',
         });
-        await auth.signInWithPopup(provider);
+        final result = await auth.signInWithPopup(provider);
+        notifyAuthSuccess(
+          result.additionalUserInfo?.isNewUser == true,
+        );
       } else {
         await initializeGoogle();
 
@@ -396,12 +433,15 @@ class _AuthPageState extends State<AuthPage> {
     });
   }
 
-  // Вход через GitHub на Web и Android
+  // Вход через GitHub
   Future<void> githubLogin() async {
     await run(() async {
       final provider = GithubAuthProvider();
       if (kIsWeb) {
-        await auth.signInWithPopup(provider);
+        final result = await auth.signInWithPopup(provider);
+        notifyAuthSuccess(
+          result.additionalUserInfo?.isNewUser == true,
+        );
       } else {
         await auth.signInWithProvider(provider);
       }
@@ -760,6 +800,16 @@ class _AuthPageState extends State<AuthPage> {
           ],
         ),
 
+        // Разрешение уведомлений в браузере
+        if (browserNotifications.permission == 'default') ...[
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: busy ? null : enableNotifications,
+            icon: const Icon(Icons.notifications_none),
+            label: const Text('Разрешить уведомления'),
+          ),
+        ],
+
         if (busy) ...[
           const SizedBox(height: 20),
           const Center(child: CircularProgressIndicator()),
@@ -809,14 +859,13 @@ class _ProfilePageState extends State<ProfilePage> {
     return await userRef(widget.user).get();
   }
 
-  // Повторная загрузка данных
   void refreshData() {
     setState(() {
       profileFuture = loadData();
     });
   }
 
-  // Navigator: переход на экран редактирования
+  // Переход на экран редактирования
   Future<void> openEditor(String about) async {
     final result = await Navigator.push<bool>(
       context,
@@ -830,7 +879,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (!mounted) return;
 
-    // Обновление профиля после сохранения
     if (result == true) {
       refreshData();
       ScaffoldMessenger.of(context).showSnackBar(
@@ -915,12 +963,10 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           const SizedBox(height: 25),
 
-          // FutureBuilder: асинхронная загрузка данных из БД
+          // Асинхронная загрузка данных
           FutureBuilder<DataSnapshot>(
             future: profileFuture,
             builder: (context, snapshot) {
-
-              // Состояние загрузки
               if (snapshot.connectionState ==
                   ConnectionState.waiting) {
                 return const Padding(
@@ -931,7 +977,6 @@ class _ProfilePageState extends State<ProfilePage> {
                 );
               }
 
-              // Обработка ошибки чтения
               if (snapshot.hasError) {
                 return Column(
                   children: [
@@ -954,7 +999,6 @@ class _ProfilePageState extends State<ProfilePage> {
                 );
               }
 
-              // Получение данных из результата запроса
               final data = snapshot.data;
               final value = data?.child('about').value;
               final about = value is String ? value : '';
@@ -1032,7 +1076,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 }
 
-// Отдельный экран редактирования профиля
+// Экран редактирования профиля
 class EditProfilePage extends StatefulWidget {
   final User user;
   final String about;
@@ -1100,8 +1144,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
       if (!mounted) return;
 
-      // Navigator: возврат в личный кабинет
-      // true сообщает предыдущему экрану об изменении данных
+      // Возврат в личный кабинет
       Navigator.pop(context, true);
 
     } catch (error) {
